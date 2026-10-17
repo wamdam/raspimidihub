@@ -95,6 +95,22 @@ cd marketing/socialmedia2
 .venv/bin/python -m announce.extract_video_tips --video <id>  # (re)do one video
 ```
 
+## Running the loops
+
+On hosts without systemd timers, two plain loop scripts (start from this
+directory, e.g. in `tmux` or under `nohup`):
+
+```bash
+./run.sh            # dispatch tick every 30 min (what actually posts)
+./run_extract.sh    # tip extraction once per day (idempotent: skips videos
+                    # that already have a tips file, retries videos whose
+                    # captions aren't up yet; fast no-op when nothing is new)
+```
+
+Both are stateless loops over the same state store, so they survive restarts;
+after a new video lands, the next `run_extract.sh` pass fills its tips file
+and the next `run.sh` tick can already post from it.
+
 Dry-run never publishes and never marks items announced. On the **first** run a
 source *seeds* its baseline (records what already exists, announces nothing), so
 only items that appear afterwards get posted.
