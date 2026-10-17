@@ -6,6 +6,12 @@ A small framework that autonomously announces RaspiMIDIHub news to Mastodon:
 - **GitHub** — new releases of `wamdam/raspimidihub` (public REST API, no auth).
 - **Features** — rotating spotlights of recent features & improvements from the
   `CHANGELOG`, with a matching screenshot.
+- **Video tips** — "Tipps & Tricks" mined from the video *transcripts* of the
+  same playlist: an offline editor (`python -m announce.extract_video_tips`)
+  turns each transcript into a committed `video_tips/<video_id>.json` file of
+  tips, each with a `?t=` link to the moment the feature is discussed. The
+  posting source then picks one tip per run with machine randomness
+  (`random.SystemRandom`) — the LLM only wrote the tips, it never selects.
 
 Every post is written by a local LLM for quality, with a deterministic template
 fallback if the LLM is unreachable. Posts go to the **publishers** each source is routed to —
@@ -37,10 +43,13 @@ announce/
   post.py            Post dataclass (text, media, dedupe_key)
   sources/
     base.py          Source contract: find_new() / latest() / render()
-    youtube.py  github.py  features.py
+    youtube.py  github.py  features.py  video_tips.py  …
+  extract_video_tips.py  offline editor: transcripts -> video_tips/*.json
   __main__.py        CLI — run one source by hand
   dispatch.py        the "tick" — run whichever sources are due
-systemd/             one timer -> dispatch.py
+video_tips/          committed tip pool: one JSON file per video
+cache/               gitignored raw-transcript cache (re-downloadable)
+systemd/             dispatch timer + optional daily tip-extraction timer
 ```
 
 Three abstractions carry the design:
@@ -78,6 +87,12 @@ cd marketing/socialmedia2
 .venv/bin/python -m announce features --force      # render latest, no state change
 .venv/bin/python -m announce all --post            # every source once
 .venv/bin/python -m announce.dispatch              # run whatever's due (what the timer calls)
+
+# Video tips: offline extraction (run by hand, or the optional
+# systemd/video_tips_extract.timer daily). Never part of the dispatch tick.
+.venv/bin/python -m announce.extract_video_tips --list        # pool status
+.venv/bin/python -m announce.extract_video_tips               # videos without a tips file yet
+.venv/bin/python -m announce.extract_video_tips --video <id>  # (re)do one video
 ```
 
 Dry-run never publishes and never marks items announced. On the **first** run a

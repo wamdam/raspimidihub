@@ -112,6 +112,72 @@ The jokes source:
 - Proper state tracking works correctly
 - 100 jokes = ~375 days of content at 1 per 9 hours
 
+### Video Tips Source: LLM-Extracted, Machine-Selected
+
+**The LLM is an offline *editor*; the dispatch tick is a pure *mechanical
+picker*.** "Tipps & Tricks" posts are mined from the video transcripts of the
+RaspiMIDIHub YouTube channel (same playlist the `youtube` source watches).
+
+Two strict separations:
+
+1. **Offline extraction (`python -m announce.extract_video_tips`).**
+   Run manually or by the optional daily `video_tips_extract.timer` —
+   **never by the dispatch tick.** Per video:
+   - transcript download via `youtube-transcript-api` (no API key),
+     cached once per video id under `cache/transcripts/` (re-downloadable
+     cache, gitignored — NOT committed; transcripts are immutable per video);
+   - chunked LLM extraction: one LLM call per 250 transcript segments, each
+     asked for up to 15 tips. Tip count therefore **scales with video
+     length** — a long video can yield 100+ tips (hard cap only when
+     `SOCIAL_VIDEO_TIPS_PER_VIDEO > 0`, default 0 = unlimited);
+   - **the LLM never picks a timestamp.** It returns the tip text plus the
+     *indexes* of the transcript segments where the feature is discussed;
+     the script computes timestamp + URL + verbatim quote from those
+     indexes. A tip whose indexes can't be found is rejected — the LLM has
+     no way to fabricate a timecode.
+2. **Online posting (`sources/video_tips.py`).** Reads one committed JSON
+   file per video from `video_tips/`, filters out announced tips (dedupe key
+   = `sha1(video_id:quote)[:12]` — hash the source, not the output), and
+   picks **one tip uniformly at random via `random.SystemRandom()`** —
+   kernel entropy, no LLM in the loop (LLMs are bad at randomness, and
+   dedupe state must not depend on model behaviour). `render()` is fully
+   deterministic (stored text verbatim + the `?t=` timestamp link, no LLM
+   call), so the source also works with `SOCIAL_LLM_ENABLED=0`.
+
+**Tip file shape** (`video_tips/<video_id>.json`, committed — the pool IS
+the content, human-reviewable and diffable in git):
+
+```json
+{
+  "video_id": "…", "title": "…",
+  "video_url": "https://www.youtube.com/watch?v=…",
+  "extracted_at": "…",
+  "tips": [
+    {
+      "text": "English tip, self-contained, ≤260 chars",
+      "timestamp": 412, "time": "06:52",
+      "url": "https://www.youtube.com/watch?v=…&t=412",
+      "quote": "verbatim transcript excerpt (grounding for review)",
+      "key": "sha1(video_id:quote)[:12]"
+    }
+  ]
+}
+```
+
+**Quality guard against padding:** with 100+ tips per video the LLM's
+main failure mode is rephrasing the same tip across chunks. Beyond the
+prompt rules ("one tip per DISTINCT feature, never pad"), the extraction
+script drops any tip whose word-Jaccard similarity to an already-accepted
+tip is ≥ 0.6 (`_SIMILARITY`).
+
+**Cycle behaviour:** when every tip is announced once, `state.reset`
+restarts the rotation (same pattern as the curated-list sources).
+
+**Videos without a transcript** (captions not up yet — auto-captions can
+appear hours after upload) are logged and skipped; the next extraction run
+retries them. Existing tip files are never touched by later runs
+(`--force` regenerates a video's file).
+
 ## Target Audience
 
 **Hardware enthusiasts, not DAW/software users.**
@@ -158,6 +224,7 @@ announce/
 ├── dispatch.py         # The "tick" - runs due sources
 ├── scheduler.py        # Smart scheduling with categories
 ├── topic_tracker.py    # Topic-level anti-repetition
+├── extract_video_tips.py # OFFLINE editor: transcripts -> video_tips/*.json
 ├── __main__.py         # CLI for manual testing
 └── sources/
     ├── base.py         # Source contract (find_new, latest, render)
@@ -170,8 +237,13 @@ announce/
     ├── midi_history.py # MIDI history facts (Mastodon only)
     ├── quick_tips.py   # Practical MIDI tips (Mastodon only)
     ├── creative_uses.py # Creative application ideas (Mastodon only)
-    └── behind_the_code.py # Development stories (Mastodon only)
+    ├── behind_the_code.py # Development stories (Mastodon only)
+    └── video_tips.py   # Video tips & tricks: SystemRandom pick from pool
 ```
+
+Tip pool files (content, committed): `video_tips/<video_id>.json`, one per
+video, created by `extract_video_tips.py`. Raw transcript cache (gitignored,
+never committed): `cache/transcripts/<video_id>.json`.
 
 ## Core Abstractions
 
@@ -553,6 +625,11 @@ SOCIAL_GITHUB_REPO=wamdam/raspimidihub
 SOCIAL_GITHUB_BRANCH=main
 SOCIAL_YOUTUBE_PLAYLIST_ID=PL...
 
+# Video tips (extract_video_tips / video_tips source)
+SOCIAL_VIDEO_TIPS_DIR=                      # default: <socialmedia2>/video_tips
+SOCIAL_VIDEO_TIPS_LANG=de,en                # transcript languages, in order
+SOCIAL_VIDEO_TIPS_PER_VIDEO=0               # 0 = unlimited (scales with length)
+
 # Scheduling (optional overrides)
 SOCIAL_INTERVAL_YOUTUBE=3600
 SOCIAL_INTERVAL_GITHUB=3600
@@ -620,6 +697,11 @@ ExecStart=<install_dir>/marketing/socialmedia2/.venv/bin/./.venv/bin/python3 -m 
 
 # Test smart scheduler
 ./.venv/bin/python3 -m announce --test
+
+# Video tips: offline extraction (editor step, never part of the tick)
+./.venv/bin/python3 -m announce.extract_video_tips --list   # pool status
+./.venv/bin/python3 -m announce.extract_video_tips          # new videos only
+./.venv/bin/python3 -m announce.extract_video_tips --video <id> --force
 ```
 
 ## Current Sources
@@ -636,6 +718,7 @@ ExecStart=<install_dir>/marketing/socialmedia2/.venv/bin/./.venv/bin/python3 -m 
 | quick_tips | 12h | Mastodon | Practical MIDI tips |
 | creative_uses | 24h | Mastodon | Creative application ideas |
 | behind_the_code | 48h | Mastodon | Development stories |
+| video_tips | 12h | Mastodon | Video tips & tricks (SystemRandom pick, `?t=` link, pool from `video_tips/*.json`) |
 
 ## Troubleshooting
 

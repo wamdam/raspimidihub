@@ -1,0 +1,72 @@
+{
+  "video_id": "EWFQ10jq6OQ",
+  "title": "RaspiMIDIHub: Link Two Pis + Wireless MIDI Over Network & Bluetooth",
+  "video_url": "https://www.youtube.com/watch?v=EWFQ10jq6OQ",
+  "extracted_at": "2026-10-17T10:48:48",
+  "tips": [
+    {
+      "text": "Connect two RaspiMIDIHub units directly with an Ethernet cable to share MIDI devices between separate setups.",
+      "timestamp": 62,
+      "time": "01:02",
+      "url": "https://www.youtube.com/watch?v=EWFQ10jq6OQ&t=62",
+      "quote": "fun together. So, what I have here is an Ethernet cable. You can just plug the two Raspberry Pis together with the Ethernet cable.",
+      "key": "f1e70789ae69"
+    },
+    {
+      "text": "Enable 'Network MIDI' in settings to use RTP MIDI, which is compatible with Apple's network MIDI implementation.",
+      "timestamp": 73,
+      "time": "01:13",
+      "url": "https://www.youtube.com/watch?v=EWFQ10jq6OQ&t=73",
+      "quote": "And the feature is hidden in settings. Let me just go to settings here. And it's called network MIDI. Network MIDI is RTP MIDI, which is compatible with uh like Apple MIDI, for",
+      "key": "cc9c14421b49"
+    },
+    {
+      "text": "Use the 'Share devices over the network' option to export specific local devices so they appear as remote inputs on another hub.",
+      "timestamp": 97,
+      "time": "01:37",
+      "url": "https://www.youtube.com/watch?v=EWFQ10jq6OQ&t=97",
+      "quote": "So, when I enable share devices over the network here, and maybe enable the devices that I want to export, for example, exporting from the right side to the left side, then I'm just enabling these two devices, and instantly they show up on the left side.",
+      "key": "da50f49b9563"
+    },
+    {
+      "text": "Remote network devices appear in the routing matrix with distinct colors, allowing you to route them to local instruments like standard devices.",
+      "timestamp": 112,
+      "time": "01:52",
+      "url": "https://www.youtube.com/watch?v=EWFQ10jq6OQ&t=112",
+      "quote": "And now if if we go back to routing, you see on the left side the um colored devices from the right side and I can connect them as usual. So",
+      "key": "28e3648d9d9b"
+    },
+    {
+      "text": "You can insert a network switch or router between two RaspiMIDIHub units instead of using a direct Ethernet connection.",
+      "timestamp": 159,
+      "time": "02:39",
+      "url": "https://www.youtube.com/watch?v=EWFQ10jq6OQ&t=159",
+      "quote": "is the new network feature. You can use switch or a router in between and connect these devices of course too.",
+      "key": "2c3959b08f54"
+    },
+    {
+      "text": "Connect Bluetooth MIDI devices like the CME WIDI Master by using the 'Scan for devices' button in the add device menu.",
+      "timestamp": 204,
+      "time": "03:24",
+      "url": "https://www.youtube.com/watch?v=EWFQ10jq6OQ&t=204",
+      "quote": "here. Then I can just use the add device scroll to the bottom, use the button scan for devices and this will take a few seconds because it does a Bluetooth scan and it just found the WIDI Master and I",
+      "key": "bae2fe5be90b"
+    },
+    {
+      "text": "Use channel remapping to ensure a Bluetooth MIDI controller transmits on the specific channel expected by the target instrument.",
+      "timestamp": 252,
+      "time": "04:12",
+      "url": "https://www.youtube.com/watch?v=EWFQ10jq6OQ&t=252",
+      "quote": "Um make sure that I'm playing channel eight because uh this is what the P6 expects. So, I'm just using a mapping here a channel to channel mapping, channel remap. So, any input channel is now mapped to channel eight.",
+      "key": "329710895779"
+    },
+    {
+      "text": "Bluetooth MIDI latency on RaspiMIDIHub is typically around 0.6 to 0.7 ms, which is low enough for real-time performance.",
+      "timestamp": 275,
+      "time": "04:35",
+      "url": "https://www.youtube.com/watch?v=EWFQ10jq6OQ&t=275",
+      "quote": "And the latency is pretty low, usually in the 0.6, 0.7 ms range, so far from being heard or uh anything.",
+      "key": "820414a747e4"
+    }
+  ]
+}

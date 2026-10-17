@@ -28,15 +28,16 @@ from .sources.manual_features import ManualFeaturesSource
 from .sources.midi_facts import MidiFactsSource
 from .sources.midi_history import MidiHistorySource
 from .sources.quick_tips import QuickTipsSource
+from .sources.video_tips import VideoTipsSource
 from .sources.youtube import YouTubeSource
 from .state import State
 from .topic_tracker import TopicTracker, extract_topic
 
 SOURCES = {s.name: s for s in (
-    YouTubeSource(), GithubSource(), FeaturesSource(), 
+    YouTubeSource(), GithubSource(), FeaturesSource(),
     ManualFeaturesSource(),  # New: 87 features from manual, random order
     JokesSource(), MidiFactsSource(), CreativeUsesSource(), MidiHistorySource(),
-    QuickTipsSource(), BehindTheCodeSource()
+    QuickTipsSource(), BehindTheCodeSource(), VideoTipsSource()
 )}
 
 

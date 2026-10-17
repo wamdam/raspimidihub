@@ -21,7 +21,8 @@ SOURCES = None
 
 # Content categories and their sources
 CATEGORIES = {
-    'educational': ['midi_facts', 'creative_uses', 'midi_history', 'quick_tips'],
+    'educational': ['midi_facts', 'creative_uses', 'midi_history', 'quick_tips',
+                    'video_tips'],
     'product': ['features', 'evergreen', 'github', 'manual-features'],  # manual-features = manual database
     'entertainment': ['jokes', 'behind_the_code'],
     'community': ['youtube'],

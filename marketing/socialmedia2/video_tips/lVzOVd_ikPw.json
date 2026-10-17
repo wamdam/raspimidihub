@@ -1,0 +1,56 @@
+{
+  "video_id": "lVzOVd_ikPw",
+  "title": "Melodies for free: The Eucledian - RaspiMIDIHub",
+  "video_url": "https://www.youtube.com/watch?v=lVzOVd_ikPw",
+  "extracted_at": "2026-10-17T10:54:52",
+  "tips": [
+    {
+      "text": "Use prime numbers for both steps and pulses in the Eucledian to create evolving polyrhythms that change on each run.",
+      "timestamp": 107,
+      "time": "01:47",
+      "url": "https://www.youtube.com/watch?v=lVzOVd_ikPw&t=107",
+      "quote": "less than all pulses are of course filled. So if I want a bit of a polyw rhythm, then I use a prime number as steps and a prime number as pulses. Then this will not be the same on each run. So I have a sustain pedal here at the floor which holds my notes and that way I can just tap",
+      "key": "1c6fcb7e88a3"
+    },
+    {
+      "text": "Map the Eucledian's tune speed and pulse count to physical faders on your MIDI controller for hands-free live performance.",
+      "timestamp": 136,
+      "time": "02:16",
+      "url": "https://www.youtube.com/watch?v=lVzOVd_ikPw&t=136",
+      "quote": "um define the tune speed on a fader of mine like that one. Save. And let's define the number of pulses also to a fader. That one. And now I'm able to change the pulses and the tone spread. And when I play now, you hear nothing because we have zero pulses. But if I add pulses here, I can play The Eucledian without…",
+      "key": "a180145867a6"
+    },
+    {
+      "text": "Adjust the 'open' parameter to control the width of the phase wave, creating space in the pattern for other melodic elements.",
+      "timestamp": 237,
+      "time": "03:57",
+      "url": "https://www.youtube.com/watch?v=lVzOVd_ikPw&t=237",
+      "quote": "five and I can define how far the wave spreads by defining the open here and the more open I get the more steps I get. So I have space with the wave in my pattern for other things to be there melo melodically. And I can define how many cycles the wave should have in this pattern. Two,",
+      "key": "937d7f1f78ad"
+    },
+    {
+      "text": "Apply the jitter function to add random timing errors to notes, making the pattern sound more human and less robotic.",
+      "timestamp": 291,
+      "time": "04:51",
+      "url": "https://www.youtube.com/watch?v=lVzOVd_ikPw&t=291",
+      "quote": "this of this pattern. Then there is the chitter. The chitter is best heard if we open this fully. And now you hear that every note is played on point. Exactly. And the jitter makes this human. It adds error. This is not a swing. This is just error by random. And this makes just the whole pattern more human and…",
+      "key": "d63dac298389"
+    },
+    {
+      "text": "Use the step override mode to force specific steps on or off, ensuring consistent rhythmic anchors regardless of pulse count.",
+      "timestamp": 360,
+      "time": "06:00",
+      "url": "https://www.youtube.com/watch?v=lVzOVd_ikPw&t=360",
+      "quote": "Then if we have not so many pulses like only five and my wish is to always have step one on I can override and turn it on even accented or I can force it off. So the there's an mode for automatic and for example um I dislike the last step to be on. I can turn it off. Now it's forced off. I can force this off too. And…",
+      "key": "e5523306c546"
+    },
+    {
+      "text": "Long-tap a pattern slot and select 'override from current' to save a variation of the active pattern for quick recall.",
+      "timestamp": 412,
+      "time": "06:52",
+      "url": "https://www.youtube.com/watch?v=lVzOVd_ikPw&t=412",
+      "quote": "pattern three with the default settings. And if I like pattern two and just want to make a variation of it, I long tap on three, say override from current, go to three and then improvise on that and go back to two as soon as I want. Just tap two and I'm back on the previous settings.",
+      "key": "6a88e0f9cab1"
+    }
+  ]
+}

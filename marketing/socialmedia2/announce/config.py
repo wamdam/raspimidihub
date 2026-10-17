@@ -40,6 +40,22 @@ YOUTUBE_PLAYLIST_ID = _env(
     'SOCIAL_YOUTUBE_PLAYLIST_ID', 'PLtvjGBXW1XVlCX-6kVOwsjVSW12kIFKJ7'
 )
 
+# --- Video tips ('Tipps & Tricks' extracted from video transcripts) ---------
+# Tip pool: one committed JSON file per video under this directory, created
+# by the offline editor `python -m announce.extract_video_tips`. The posting
+# source (video_tips) only reads these files.
+VIDEO_TIPS_DIR = _env('SOCIAL_VIDEO_TIPS_DIR', str(ROOT_DIR / 'video_tips'))
+# Transcript languages to try, in order, when downloading a transcript
+# (manually created first, then auto-captions).
+VIDEO_TIPS_LANGS = [
+    l.strip() for l in _env('SOCIAL_VIDEO_TIPS_LANG', 'de,en').split(',')
+    if l.strip()
+]
+# Hard cap on tips per video; 0 = unlimited (tips scale with video length —
+# one LLM call per 250 transcript segments, up to 15 tips per chunk, so a
+# long video can yield 100+ tips).
+VIDEO_TIPS_PER_VIDEO = int(_env('SOCIAL_VIDEO_TIPS_PER_VIDEO', '0'))
+
 # Where CHANGELOG/README/manual/screenshots are read from. Unset auto-detects
 # the local repo (walk up for CHANGELOG.txt) and falls back to GitHub raw, so
 # the same code works on a server with no checkout. Set to a path to force a
@@ -64,6 +80,11 @@ STATE_DIR = Path(
     _env('SOCIAL_STATE_DIR', str(Path.home() / '.raspimidihub' / 'socialmedia2'))
 )
 STATE_FILE = STATE_DIR / 'state.json'
+# Raw transcript cache (downloaded YouTube captions). A re-downloadable cache,
+# not content — kept under the project dir (gitignored) so it works anywhere
+# the checkout is writable, never committed. The committed content is the
+# extracted tip pool: video_tips/*.json.
+TRANSCRIPT_CACHE_DIR = ROOT_DIR / 'cache' / 'transcripts'
 
 # --- Per-source publisher routing -----------------------------------------
 # Which publishers each source posts to. A source NOT listed here goes to every
@@ -81,6 +102,7 @@ SOURCE_TARGETS = {
     'quick_tips': ['mastodon'],     # Educational content, Mastodon only
     'behind_the_code': ['mastodon'],  # Developer stories, Mastodon only
     'manual-features': ['mastodon'],  # Manual features only, Mastodon only
+    'video_tips': ['mastodon'],       # Video tips & tricks, Mastodon only
     # 'youtube' / 'github' omitted -> all configured publishers
 }
 
@@ -103,6 +125,7 @@ SOURCE_TAGS = {
     'quick_tips': '#miditip',
     'creative_uses': '#midiidea',
     'behind_the_code': '#devlog',
+    'video_tips': '#videotip',       # tip extracted from a video (with t= link)
 }
 
 # --- Schedule (seconds) for the dispatch tick -----------------------------
@@ -117,6 +140,7 @@ SCHEDULE = {
     'quick_tips': int(_env('SOCIAL_INTERVAL_QUICK_TIPS', 43200)),  # 12h
     'behind_the_code': int(_env('SOCIAL_INTERVAL_BEHIND_CODE', 172800)),  # 48h
     'manual-features': int(_env('SOCIAL_INTERVAL_MANUAL_FEATURES', 43200)),  # 12h - manual features only
+    'video_tips': int(_env('SOCIAL_INTERVAL_VIDEO_TIPS', 43200)),  # 12h - video tips & tricks
 }
 
 SITE_URL = _env('SOCIAL_SITE_URL', 'https://raspimidihub.com')

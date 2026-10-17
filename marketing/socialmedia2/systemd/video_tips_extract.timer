@@ -1,0 +1,15 @@
+[Unit]
+Description=Extract new RaspiMIDIHub video tips daily (optional; the command also works by hand)
+
+[Timer]
+# Transcripts of fresh uploads often only appear hours after publishing, so a
+# daily pass catches them with plenty of margin. RandomizedDelay keeps the
+# transcript + LLM load off the exact minute.
+OnCalendar=daily
+RandomizedDelaySec=1h
+# Videos whose transcripts were unavailable are simply retried on the next
+# pass (existing tip files are never touched), so catch-up is automatic.
+Persistent=true
+
+[Install]
+WantedBy=timers.target

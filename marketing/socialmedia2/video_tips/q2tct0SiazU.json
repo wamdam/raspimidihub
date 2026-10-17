@@ -1,0 +1,184 @@
+{
+  "video_id": "q2tct0SiazU",
+  "title": "Turn Any Raspberry Pi into a USB MIDI Hub (Free & Open Source)",
+  "video_url": "https://www.youtube.com/watch?v=q2tct0SiazU",
+  "extracted_at": "2026-10-17T10:57:51",
+  "tips": [
+    {
+      "text": "Route devices without USB MIDI, like the Octatrack, through a USB-to-DIN MIDI interface such as the Launch Control XL.",
+      "timestamp": 66,
+      "time": "01:06",
+      "url": "https://www.youtube.com/watch?v=q2tct0SiazU&t=66",
+      "quote": "the Octatrack, because Octatrack can't do USB MIDI, but the Octatrack is routed through the Launch Control. This is a nice thing since the upgrade. You can uh put USB MIDI in, and the out ports can be mapped then to whatever uses DIN MIDI.",
+      "key": "fc3071881642"
+    },
+    {
+      "text": "Use the routing matrix to connect specific MIDI sources to destinations; the S-1 automatically stops sending clock when it receives external clock.",
+      "timestamp": 102,
+      "time": "01:42",
+      "url": "https://www.youtube.com/watch?v=q2tct0SiazU&t=102",
+      "quote": "right here. This is the routing you can see here, the routing matrix. >> But the S-1 is clever because it knows as soon as it receives clock, it shouldn't send clock, of course, because there must be only one clock source in the MIDI routing. And this means as soon as I connect the",
+      "key": "dbe37723fe6c"
+    },
+    {
+      "text": "Monitor incoming MIDI data volume via the green activity bar and inspect specific messages using the built-in MIDI debugger.",
+      "timestamp": 190,
+      "time": "03:10",
+      "url": "https://www.youtube.com/watch?v=q2tct0SiazU&t=190",
+      "quote": "and if I hammer on the keyboard, you see the green the the green bar here raising, because this is the amount of MIDI data it's sending. So, it's the instrument. And also here I got a MIDI debugger, so as soon as I hit some notes here or turn the mod wheel, you see that the debugger outputs um yeah, whatever",
+      "key": "5aba64098fbb"
+    },
+    {
+      "text": "Map a MIDI keyboard to a synthesizer by selecting the source port and destination instrument, allowing playback on the instrument's auto channel.",
+      "timestamp": 217,
+      "time": "03:37",
+      "url": "https://www.youtube.com/watch?v=q2tct0SiazU&t=217",
+      "quote": "what I can do now is, of course, just which one was it? P1. P1, map the P1 to the Digitone, like this. Choose an instrument, that one. And I can play it. So, this is on the auto channel. Um the Nektar here is playing on channel",
+      "key": "4ba85e413200"
+    },
+    {
+      "text": "Use MIDI Learn to automatically detect source CC numbers and channels when mapping controller parameters to destination parameters.",
+      "timestamp": 380,
+      "time": "06:20",
+      "url": "https://www.youtube.com/watch?v=q2tct0SiazU&t=380",
+      "quote": "nice. And I have this MIDI learn, and when I press this and move the fader, it already recognizes that this will be a CC to CC mapping. And it is we have source channel two on this fader and CC7,",
+      "key": "6d52bb117695"
+    },
+    {
+      "text": "Map note-on messages to CC values to control parameters with velocity sensitivity, or use toggle mappings for mute states.",
+      "timestamp": 351,
+      "time": "05:51",
+      "url": "https://www.youtube.com/watch?v=q2tct0SiazU&t=351",
+      "quote": "mapping, I can map notes to CC, which means I can tap a note, and this sends a CC, like send the note C3 will destination CC1 and values for whatever how hard I hit the note. I can uh do the same with toggle, like on off. Um like for mute states, if you want the last eight don't know notes for",
+      "key": "a7800e22e634"
+    },
+    {
+      "text": "Limit input and output min/max values in mappings to create split controls, such as mapping the lower half of a knob to a different parameter.",
+      "timestamp": 447,
+      "time": "07:27",
+      "url": "https://www.youtube.com/watch?v=q2tct0SiazU&t=447",
+      "quote": "I also can um limit the in and input min and max, like just map I don't know, 64 to 127. Um and do another mapping for the lower part, like different types of filters or whatever. And I can map the out mapping, which means um for the Digitone, for example, there's a nice feature. I think",
+      "key": "d55c31442439"
+    },
+    {
+      "text": "Map a single CC source to multiple destination parameters to control several synth settings simultaneously with one knob.",
+      "timestamp": 478,
+      "time": "07:58",
+      "url": "https://www.youtube.com/watch?v=q2tct0SiazU&t=478",
+      "quote": "If your instrument cannot do that, you can of course map the single CC to multiple outputs, and of course, then limit the min and max, like just go like for the cut off, just for 90 to 100 or something, to add a bit of grain into the sound. So, now we have this knob here that I want to turn,",
+      "key": "9a148d62c417"
+    },
+    {
+      "text": "Filter MIDI channels and message types on specific connections to prevent unwanted data from reaching certain instruments.",
+      "timestamp": 340,
+      "time": "05:40",
+      "url": "https://www.youtube.com/watch?v=q2tct0SiazU&t=340",
+      "quote": "connection, first of all, I can filter the MIDI channels that I want to receive or or transmit in this channel. Then I can filter the the message types, and the mapping is here. And for the",
+      "key": "1180d3fb759a"
+    },
+    {
+      "text": "Ensure the destination channel in a mapping matches the instrument's active or auto channel to guarantee the parameter change is received.",
+      "timestamp": 397,
+      "time": "06:37",
+      "url": "https://www.youtube.com/watch?v=q2tct0SiazU&t=397",
+      "quote": "and I need this on destination channel three, for example, CC1. And let's hear it. No, nothing happens. Okay, I think I need the destination [music] channel 16 just because it's my auto channel. And of course, I have to click add.",
+      "key": "35f96cdfc4b3"
+    },
+    {
+      "text": "Insert a virtual Arpeggiator between your MIDI controller and instrument to transform held chords into rhythmic patterns with configurable steps and accents.",
+      "timestamp": 658,
+      "time": "10:58",
+      "url": "https://www.youtube.com/watch?v=q2tct0SiazU&t=658",
+      "quote": "them is the arpeggiator. So, if I just Digitone and connect it to the arp which have uh several options in the arp like So, I can uh have different arp steps",
+      "key": "f066adb5eeea"
+    },
+    {
+      "text": "Use the Note Splitter virtual device to divide your keyboard into zones, routing the lower range to a bass instrument and the upper range to a lead or arpeggiator.",
+      "timestamp": 786,
+      "time": "13:06",
+      "url": "https://www.youtube.com/watch?v=q2tct0SiazU&t=786",
+      "quote": "And let's let's add a note splitter. So, I'm just adding a note splitter now Um then I have the lower zone on channel This is beautiful. Um and I have the",
+      "key": "c8a1e4e92d92"
+    },
+    {
+      "text": "Apply a Transpose function to specific Note Splitter zones to shift the pitch of the upper or lower keyboard sections by a set number of half-tones.",
+      "timestamp": 855,
+      "time": "14:15",
+      "url": "https://www.youtube.com/watch?v=q2tct0SiazU&t=855",
+      "quote": "So, I go back to the note splitter and use a transpose for the upper zone which goes 12 half tones down.",
+      "key": "25fbfd9ee9e0"
+    },
+    {
+      "text": "Chain a Chord Generator with a Scale Remapper to ensure that generated chords conform to a specific musical scale, preventing dissonant notes in your MIDI output.",
+      "timestamp": 938,
+      "time": "15:38",
+      "url": "https://www.youtube.com/watch?v=q2tct0SiazU&t=938",
+      "quote": "scale remapper and the chord generator. and for this I have the scale remapper. now let's configure the scale remapper we have a perfectly mapped scale. This",
+      "key": "25b7071387d7"
+    },
+    {
+      "text": "Since the Raspberry Pi runs in read-only mode, you can safely unplug the device without shutting it down, but you must explicitly save your configuration to persist routing changes.",
+      "timestamp": 1057,
+      "time": "17:37",
+      "url": "https://www.youtube.com/watch?v=q2tct0SiazU&t=1057",
+      "quote": "forget the Raspberry Pi is mounted in read-only mode which means you can Nothing will will crash or something. But you need to save the config",
+      "key": "b74129340b55"
+    },
+    {
+      "text": "Access the RaspiMIDIHub interface by connecting to its default Wi-Fi access point and entering the provided IP address into a mobile browser, requiring no dedicated app installation.",
+      "timestamp": 1090,
+      "time": "18:10",
+      "url": "https://www.youtube.com/watch?v=q2tct0SiazU&t=1090",
+      "quote": "Raspberry Pi. Uh the RPi does open a access point with a default password. You just connect to it and have this IP app. You just open a browser and connect",
+      "key": "221b0c751767"
+    },
+    {
+      "text": "Enable the MIDI activity bar to visualize real-time MIDI traffic and debug signal flow between virtual devices and hardware instruments.",
+      "timestamp": 1157,
+      "time": "19:17",
+      "url": "https://www.youtube.com/watch?v=q2tct0SiazU&t=1157",
+      "quote": "Um you get the MIDI activity bar which is this here. This is a the default don't like it. I love it because I always see what's happening in",
+      "key": "d4e418b3adb3"
+    },
+    {
+      "text": "Configure the default MIDI routing behavior in settings to automatically connect or disconnect all devices when new USB MIDI hardware is plugged in or removed.",
+      "timestamp": 1148,
+      "time": "19:08",
+      "url": "https://www.youtube.com/watch?v=q2tct0SiazU&t=1148",
+      "quote": "is default on MIDI routing where you can uh say if usually you want to connect all if you plug something in or disconnect all. This is of course hot",
+      "key": "996be5940d0e"
+    },
+    {
+      "text": "Use the 'Install this as an app' button in the browser to launch the interface in full-screen mode for a cleaner, app-like experience.",
+      "timestamp": 1202,
+      "time": "20:02",
+      "url": "https://www.youtube.com/watch?v=q2tct0SiazU&t=1202",
+      "quote": "reload app because if you open this in a browser, you get an install this as an app button here which essentially is a browser but full screen.",
+      "key": "64606e85c565"
+    },
+    {
+      "text": "If the full-screen app interface becomes unresponsive after network changes, use the dedicated reload button to refresh the page without exiting the app view.",
+      "timestamp": 1210,
+      "time": "20:10",
+      "url": "https://www.youtube.com/watch?v=q2tct0SiazU&t=1210",
+      "quote": "So this doesn't have a reload button. So if you need to reload at some point, maybe if you reconnect the Wi-Fi or something, you can do this and it's just reloaded like the reload button on the",
+      "key": "d44398e205e3"
+    },
+    {
+      "text": "Check the system load average while playing multiple MIDI devices to verify the Raspberry Pi can handle the traffic; a load under 0.5 indicates sufficient headroom.",
+      "timestamp": 1243,
+      "time": "20:43",
+      "url": "https://www.youtube.com/watch?v=q2tct0SiazU&t=1243",
+      "quote": "as you can see the load is not even if I play a lot [music] of things, the load will rise to like .4 or something on on",
+      "key": "22cbbd81b576"
+    },
+    {
+      "text": "Raspberry Pi 2 models lack built-in Wi-Fi, requiring an Ethernet connection and desktop browser for setup, which is less convenient than the wireless Pi 3 or 4.",
+      "timestamp": 1254,
+      "time": "20:54",
+      "url": "https://www.youtube.com/watch?v=q2tct0SiazU&t=1254",
+      "quote": "the Raspberry Pi 2, I think does not have Wi-Fi which makes this all a bit more cumbersome and you need the ethernet and desktop browser maybe",
+      "key": "504bac2f9890"
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "video_id": "KD5IzGCUabo",
+  "title": "Bad Keyboard Player? Play MIDI stems in RaspiMIDIHub.",
+  "video_url": "https://www.youtube.com/watch?v=KD5IzGCUabo",
+  "extracted_at": "2026-10-17T10:49:53",
+  "tips": [
+    {
+      "text": "Use the tracker's trigger mode to map a pattern to a physical key or Launchpad pad via MIDI learn or pattern notes.",
+      "timestamp": 32,
+      "time": "00:32",
+      "url": "https://www.youtube.com/watch?v=KD5IzGCUabo&t=32",
+      "quote": "So um and it allows you to map this to a key. Whatever key this is, you can uh configure it here with the pattern notes, also with MIDI learn. And I've just mapped it to my launchpad.",
+      "key": "9bb9eb4780ac"
+    },
+    {
+      "text": "Select the 'one-shot' trigger type to play a MIDI pattern exactly once and stop, functioning as a stem player.",
+      "timestamp": 55,
+      "time": "00:55",
+      "url": "https://www.youtube.com/watch?v=KD5IzGCUabo&t=55",
+      "quote": "Um and there's a one-shot which allows you to play the pattern once and then it stops after one run. Like this. So this is more or less a stem player then.",
+      "key": "ebf6a32e74d1"
+    },
+    {
+      "text": "Use the 'toggle' trigger type to turn a MIDI pattern on and off repeatedly with a single key press.",
+      "timestamp": 48,
+      "time": "00:48",
+      "url": "https://www.youtube.com/watch?v=KD5IzGCUabo&t=48",
+      "quote": "So I can just tap and hold. Um if you use toggle, then you can turn it on and off.",
+      "key": "e3ea6c9a4b5e"
+    },
+    {
+      "text": "Monitor the tracker cursor head to visually verify which pattern is currently running during a live performance.",
+      "timestamp": 75,
+      "time": "01:15",
+      "url": "https://www.youtube.com/watch?v=KD5IzGCUabo&t=75",
+      "quote": "can follow what it does. You can see the cursor head moving. If I'm going to the other page, you see that too.",
+      "key": "465631cff9b6"
+    },
+    {
+      "text": "Combine the Orb virtual instrument with the arpeggiator to create complex basslines that can be triggered as stems.",
+      "timestamp": 91,
+      "time": "01:31",
+      "url": "https://www.youtube.com/watch?v=KD5IzGCUabo&t=91",
+      "quote": "and um maybe let's make a bass and use the arpeggiator. The Orb is of course uh an instrument, virtual instrument of Raspberry MIDI Hub 2. So I'm just using it here to create a bassline.",
+      "key": "0eb885dcd156"
+    },
+    {
+      "text": "Record held trigger inputs into a pattern to capture live performance data for later editing and reuse.",
+      "timestamp": 152,
+      "time": "02:32",
+      "url": "https://www.youtube.com/watch?v=KD5IzGCUabo&t=152",
+      "quote": "beautiful game, of course. And that's I have just uh recorded whatever I hold here. Um and this is now in my pattern, and I can forget about it and tweak and",
+      "key": "da7536a4c3a7"
+    },
+    {
+      "text": "Pre-program complex chord progressions, such as jazz chords, into patterns to trigger them live without manual playing.",
+      "timestamp": 209,
+      "time": "03:29",
+      "url": "https://www.youtube.com/watch?v=KD5IzGCUabo&t=209",
+      "quote": "This is, of course, possible to like make chord progressions in it which you're unable to play yourself, like jazz chord progressions which I at least cannot play, and",
+      "key": "c067f92df293"
+    }
+  ]
+}

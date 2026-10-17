@@ -1,0 +1,72 @@
+{
+  "video_id": "EkQmSXbB9r8",
+  "title": "NO MELODIES LEFT - Are we doomed?",
+  "video_url": "https://www.youtube.com/watch?v=EkQmSXbB9r8",
+  "extracted_at": "2026-10-17T10:49:19",
+  "tips": [
+    {
+      "text": "Disable the auto-fill feature in the Cartesian sequencer to manually edit individual note values on the grid instead of using automatic scale filling.",
+      "timestamp": 50,
+      "time": "00:50",
+      "url": "https://www.youtube.com/watch?v=EkQmSXbB9r8&t=50",
+      "quote": "fill the voicing or not. So, if you don't like the scale and automatic filling of the pattern, you don't have to. Just turn off auto fill and feel free to change note values as",
+      "key": "3d5db871ec8e"
+    },
+    {
+      "text": "Select different voicing modes such as unison, fifth, triad, seventh, or full scale to change how the Cartesian sequencer fills the grid with notes.",
+      "timestamp": 72,
+      "time": "01:12",
+      "url": "https://www.youtube.com/watch?v=EkQmSXbB9r8&t=72",
+      "quote": "Next, you don't have to use the triad fill voicing. There are several other ideas like unison which just uses octaves in that case. You got the fifth. You got the triad which is what I've just used. Seventh, also very beautiful.",
+      "key": "47210d24fdd1"
+    },
+    {
+      "text": "Use the path selection feature to change the playback order of the grid notes, choosing options like rows, columns, diagonal, knight, spiral in, spiral out, or random.",
+      "timestamp": 116,
+      "time": "01:56",
+      "url": "https://www.youtube.com/watch?v=EkQmSXbB9r8&t=116",
+      "quote": "If you use the path rows, then it just goes in rows. If you use cols, it'll go in columns. Diagonal is also very self-explaining. Knight is the chess knight movement, at least partly. Spiral in is what we've just heard. Spiral out is the opposite, of course.",
+      "key": "86d111c2952f"
+    },
+    {
+      "text": "Tap and hold a wheel control to assign any MIDI CC value via MIDI learn, allowing external hardware knobs to control the Cartesian sequencer parameters.",
+      "timestamp": 153,
+      "time": "02:33",
+      "url": "https://www.youtube.com/watch?v=EkQmSXbB9r8&t=153",
+      "quote": "So maybe as a side note, if you just tap and hold such a such a wheel, you can assign any CC value that you like with MIDI learn or whatever. Uh so you can use any knob or control on your external controller to change the",
+      "key": "90166a22c47c"
+    },
+    {
+      "text": "Adjust the grid size to 4x4, 3x3, or 2x2 to change the number of steps and notes available in the Cartesian sequencer pattern.",
+      "timestamp": 210,
+      "time": "03:30",
+      "url": "https://www.youtube.com/watch?v=EkQmSXbB9r8&t=210",
+      "quote": "And you have different grid sizes, 4 by 4, 3 by 3, which also of course only has nine steps, and a 2 by 2.",
+      "key": "47f36acf383d"
+    },
+    {
+      "text": "Apply chord inversions in real-time to the Cartesian grid by moving the lowest note to the top, creating varied melodic textures without changing the underlying chord.",
+      "timestamp": 225,
+      "time": "03:45",
+      "url": "https://www.youtube.com/watch?v=EkQmSXbB9r8&t=225",
+      "quote": "do we have? Ah, we have inversions. Let's sevenths. No, the triad. This is what I want. And what you hear now is just a sequence which is auto filled by fill voicing and we can do inversions and inversions really edit the grid in real time.",
+      "key": "55db561e90a3"
+    },
+    {
+      "text": "Combine slow tempo settings with complex path patterns like spiral to generate intricate and evolving melodies from the Cartesian sequencer.",
+      "timestamp": 263,
+      "time": "04:23",
+      "url": "https://www.youtube.com/watch?v=EkQmSXbB9r8&t=263",
+      "quote": "And if we slow this down to half notes you also get interesting melodies and now if we use something like a spiral we get a very complex melody.",
+      "key": "d4c2d991e424"
+    },
+    {
+      "text": "Pre-program and save specific configurations of the Cartesian sequencer as patterns to recall them easily during live sets or performances.",
+      "timestamp": 297,
+      "time": "04:57",
+      "url": "https://www.youtube.com/watch?v=EkQmSXbB9r8&t=297",
+      "quote": "patterns so you can pre-program all the all the things here in in the Cartesian.",
+      "key": "d5c13ee7605a"
+    }
+  ]
+}

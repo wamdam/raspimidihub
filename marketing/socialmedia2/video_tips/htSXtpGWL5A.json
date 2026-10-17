@@ -1,0 +1,416 @@
+{
+  "video_id": "htSXtpGWL5A",
+  "title": "Learn RaspiMIDIHub in under 1 hour: FULL TUTORIAL",
+  "video_url": "https://www.youtube.com/watch?v=htSXtpGWL5A",
+  "extracted_at": "2026-10-17T10:54:33",
+  "tips": [
+    {
+      "text": "Disable the 'drive system clock' option in a device's settings to prevent it from sending MIDI clock, resolving conflicts when multiple devices generate timing.",
+      "timestamp": 137,
+      "time": "02:17",
+      "url": "https://www.youtube.com/watch?v=htSXtpGWL5A&t=137",
+      "quote": "And here you have a option drive system clock and you can just disable this option and then the device isn't allowed to send system clock. So, you can clean up any device that is sending clock. Instead of configuring the device, you can just turn it off here.",
+      "key": "5955d848be86"
+    },
+    {
+      "text": "Use the routing matrix to connect any USB MIDI device to any other, with the left column representing senders and the top column representing receivers.",
+      "timestamp": 153,
+      "time": "02:33",
+      "url": "https://www.youtube.com/watch?v=htSXtpGWL5A&t=153",
+      "quote": "The matrix here is listing all the devices on the on the left column. On the top column, too. The left columns are all the sending devices and on the top column, the receiving ones. So, the outports and the inports.",
+      "key": "44c4345cf1ad"
+    },
+    {
+      "text": "Apply message type filters on specific connections to restrict data flow, such as sending only clock and transport messages to devices that do not need note data.",
+      "timestamp": 245,
+      "time": "04:05",
+      "url": "https://www.youtube.com/watch?v=htSXtpGWL5A&t=245",
+      "quote": "Um and if you uh connect devices, you can select what should be filtered out. So, like if I send uh let's say from the if I send from the Digitone to the Octatrack, uh you see this that there are filters available or enabled by the purple color. If I edit this, you can see the message types are all filtered",
+      "key": "ea4960f51568"
+    },
+    {
+      "text": "Insert the Velocity Equalizer plugin into your MIDI chain to compress velocity values into a narrower range, ensuring consistent note loudness for players with uneven touch.",
+      "timestamp": 315,
+      "time": "05:15",
+      "url": "https://www.youtube.com/watch?v=htSXtpGWL5A&t=315",
+      "quote": "for example, the velocity equalizer, where you can go and edit, uh you can define what it does. And in my case, I'm a bad keyboard player, it compresses all the velocity. So, if I only hit light or hard, this will be just a range from 102 to 127 for the velocity and not 0 to",
+      "key": "72facfa229f9"
+    },
+    {
+      "text": "Add virtual plugin instruments like the CC LFO via the add button and wire them to physical devices to modulate parameters with low-latency MIDI control changes.",
+      "timestamp": 343,
+      "time": "05:43",
+      "url": "https://www.youtube.com/watch?v=htSXtpGWL5A&t=343",
+      "quote": "is a plugin. So, what we have here is an add button and through the app button you can add diverse add-ons or plugins and you can wire them like real instruments. So, they are done or programmed in the Raspberry Pi um with really really low latency. I'll come to that maybe later, which you can",
+      "key": "5c0e5ae5d1ad"
+    },
+    {
+      "text": "Save your configuration regularly because routing changes and plugin settings are volatile and will be lost if the Raspberry Pi is powered off without saving.",
+      "timestamp": 491,
+      "time": "08:11",
+      "url": "https://www.youtube.com/watch?v=htSXtpGWL5A&t=491",
+      "quote": "Go away, and it's away. Don't forget to save the config from time to time, um because everything is volatile here until saved. The Raspberry Pi is made so that you can plug the power anytime, and it nothing happens. So, you can unplug it, plug it back again, um and it will load the last state. Um and this is just",
+      "key": "a97ab82d1c02"
+    },
+    {
+      "text": "Route a single input device through multiple virtual plugins by assigning different MIDI channels to each connection, allowing you to switch processing paths by changing the source channel.",
+      "timestamp": 516,
+      "time": "08:36",
+      "url": "https://www.youtube.com/watch?v=htSXtpGWL5A&t=516",
+      "quote": "What you can see here is some interesting wiring what I have done. So, the impact goes to the velocity equalizer, uh which I've already shown. And the velocity equalizer then goes to several other places. So, one goes to the arpeggiator, one goes to the Euclidean, and one goes to the Digitone.",
+      "key": "4cd76403f090"
+    },
+    {
+      "text": "Configure the Euclidean sequencer and Arpeggiator plugins to listen to the sustain pedal, enabling them to continue playing patterns while you hold the pedal down.",
+      "timestamp": 582,
+      "time": "09:42",
+      "url": "https://www.youtube.com/watch?v=htSXtpGWL5A&t=582",
+      "quote": "and I just let this run. I have a sustain pedal at the bottom and the Euclidean that you can hear now has a feature to listen to the sustain pedal. Also, the arpeggiator does this and it just continues to play whatever I started here. So, I can at any time just play another chord.",
+      "key": "74da6d6edcc6"
+    },
+    {
+      "text": "Use channel mapping in connection settings to remap incoming MIDI channels to different outgoing channels, useful for aligning plugin inputs with specific device configurations.",
+      "timestamp": 619,
+      "time": "10:19",
+      "url": "https://www.youtube.com/watch?v=htSXtpGWL5A&t=619",
+      "quote": "uh probably in this connection here. Yeah, we have a channel mapping at the bottom. You can see it. Um which is channel 15 to 16. Um and or at the Euclidean more or less it's 14 to 16.",
+      "key": "53e972b4756e"
+    },
+    {
+      "text": "Use the CC Smoother plugin to filter out jittery or noisy control change messages from hardware controllers with low-quality knobs.",
+      "timestamp": 863,
+      "time": "14:23",
+      "url": "https://www.youtube.com/watch?v=htSXtpGWL5A&t=863",
+      "quote": "seen. The CC smoother like the CC smoother if you have a bad controller, and the CC smoother um is able to, yeah, smooth the CCs if the knobs are not good.",
+      "key": "382e80c2b729"
+    },
+    {
+      "text": "Apply the Chord Generator plugin to automatically expand single note inputs into full chords based on a selected musical scale.",
+      "timestamp": 907,
+      "time": "15:07",
+      "url": "https://www.youtube.com/watch?v=htSXtpGWL5A&t=907",
+      "quote": "You have a chord generator, which creates a chord from one note with a scale, of course. A clock divider for",
+      "key": "a0037c78133d"
+    },
+    {
+      "text": "Utilize the Clock Divider plugin to send slower MIDI clock signals to external devices that require half-speed or other divided timing.",
+      "timestamp": 910,
+      "time": "15:10",
+      "url": "https://www.youtube.com/watch?v=htSXtpGWL5A&t=910",
+      "quote": "scale, of course. A clock divider for external MIDI devices that maybe you want to steer with a slower clock, a divided clock like half speed or whatever.",
+      "key": "435b9e4fbbe6"
+    },
+    {
+      "text": "Configure the Hold plugin to sustain notes or chords until a specific release note is triggered, enabling hands-free sustain control.",
+      "timestamp": 921,
+      "time": "15:21",
+      "url": "https://www.youtube.com/watch?v=htSXtpGWL5A&t=921",
+      "quote": "Uh hold plugin, which uh where you can tap a note and it holds it. If you tap the note again, it releases it or if you configure a one of the notes to release anything, then it will release anything. You can also hold chords with the hold plug-in.",
+      "key": "280c7ce5f3e8"
+    },
+    {
+      "text": "Use the MIDI Delay plugin to repeat note messages with configurable velocity decay, creating echo-like effects without external hardware.",
+      "timestamp": 939,
+      "time": "15:39",
+      "url": "https://www.youtube.com/watch?v=htSXtpGWL5A&t=939",
+      "quote": "You have a MIDI delay, which is just sending the same MIDI, uh, note again and again for a configurable amount of repeats. Um, with dropping velocity like a, yeah, delay.",
+      "key": "7a654d893b36"
+    },
+    {
+      "text": "Map note values to CC values using the Pitch CC plugin to control pitch on Volca Sample-style devices that do not respond to standard note messages.",
+      "timestamp": 967,
+      "time": "16:07",
+      "url": "https://www.youtube.com/watch?v=htSXtpGWL5A&t=967",
+      "quote": "Um, you have a pitch CC for Volca Sample styles. Volca Sample does not understand notes. Um, it each note just triggers the sample and the pitch is made with a CC values. So, you can, um, map the note value to a CC value and it will send it in the right",
+      "key": "228ee27930d2"
+    },
+    {
+      "text": "Employ the Scale Remapper plugin to automatically snap any played note to the nearest note within a defined scale, such as D minor.",
+      "timestamp": 995,
+      "time": "16:35",
+      "url": "https://www.youtube.com/watch?v=htSXtpGWL5A&t=995",
+      "quote": "Um, a scale remapper, just to like you can say it's in D minor and whatever note you hit, which is not in D minor, will map automatically to a note which is in D minor. You have several scales, of course.",
+      "key": "2d2b6937d3b5"
+    },
+    {
+      "text": "Send SysEx files directly to connected synthesizers from a desktop browser or mobile device using the SysEx Sender plugin.",
+      "timestamp": 1007,
+      "time": "16:47",
+      "url": "https://www.youtube.com/watch?v=htSXtpGWL5A&t=1007",
+      "quote": "Uh, SysEx sender for people who want to send um, yeah, from the mobile phone SysEx files or from the browser. You can, of course, uh, oh, I just added something. Yeah, the SysEx sender. Uh, you can pick a SysEx file and send it. All this works from a desktop browser, so, if you have a SysEx file on your PC,",
+      "key": "8a91bee08ea6"
+    },
+    {
+      "text": "Adjust the Velocity Curve plugin to correct inconsistent velocity responses from specific keyboards by drawing a custom curve or selecting a preset.",
+      "timestamp": 1035,
+      "time": "17:15",
+      "url": "https://www.youtube.com/watch?v=htSXtpGWL5A&t=1035",
+      "quote": "Um, going back here. The velocity curve allows you, like the velocity equalizer which we've already seen, to define a curve for um configuring around bad keyboards or whatever. You can draw the curve or use one of the fixed ones.",
+      "key": "2eb9902955f5"
+    },
+    {
+      "text": "Connect Bluetooth MIDI devices to the Raspberry Pi by scanning for them and tapping connect, which automatically adds them to the routing matrix.",
+      "timestamp": 1067,
+      "time": "17:47",
+      "url": "https://www.youtube.com/watch?v=htSXtpGWL5A&t=1067",
+      "quote": "And also, you can connect MIDI devices to the Raspberry Pi. Any MIDI device can be uh added automatically to the Raspberry as this thing does speak Bluetooth. Um, so um yeah, you can scan for them and if you if you already have one, you can just tap connect and it will just appear in the routing matrix.",
+      "key": "fecb526cb15e"
+    },
+    {
+      "text": "Export your routing configuration to a file to create a backup, allowing you to import and restore complex setups later if they are lost.",
+      "timestamp": 1113,
+      "time": "18:33",
+      "url": "https://www.youtube.com/watch?v=htSXtpGWL5A&t=1113",
+      "quote": "If you want to si- be sure that the config you already have uh is uh existing in the future, you can export it. Um, this will download a file and you can import the config later again from this file. Uh, so this will persist as a backup.",
+      "key": "8914206bd75e"
+    },
+    {
+      "text": "Use the dedicated scroll buttons on the interface to navigate menus without tapping the screen, preventing accidental knob changes during controller operation.",
+      "timestamp": 1088,
+      "time": "18:08",
+      "url": "https://www.youtube.com/watch?v=htSXtpGWL5A&t=1088",
+      "quote": "Um, then you have these uh scroll buttons on top and on uh the bottom, um which allow you to scroll without tapping on something because especially in the controllers, this will sometimes interfere with the knobs.",
+      "key": "f6f89216b6d7"
+    },
+    {
+      "text": "Map controller knobs and faders to specific instrument parameters like volume or mute state using CC mappings.",
+      "timestamp": 1214,
+      "time": "20:14",
+      "url": "https://www.youtube.com/watch?v=htSXtpGWL5A&t=1214",
+      "quote": "Of course, you can have any knobs here. having the two the knob here and the Um they are CC mapped to the um mute",
+      "key": "a1f96ee86c10"
+    },
+    {
+      "text": "Configure drop button timing to fire every 4 or 8 bars and enable clock sync for rhythmic alignment.",
+      "timestamp": 1283,
+      "time": "21:23",
+      "url": "https://www.youtube.com/watch?v=htSXtpGWL5A&t=1283",
+      "quote": "for each drop button, you can define And uh if it should sync to clock, which just count four bars from wherever you",
+      "key": "7642c4691df5"
+    },
+    {
+      "text": "Learn MIDI notes from external hardware controllers to trigger internal drop buttons without using the mobile interface.",
+      "timestamp": 1321,
+      "time": "22:01",
+      "url": "https://www.youtube.com/watch?v=htSXtpGWL5A&t=1321",
+      "quote": "everything you see here is mappable to learn notes like that one and that one. push the note.",
+      "key": "e67c5134cc81"
+    },
+    {
+      "text": "Use the MIDI monitor in device settings to identify specific CC numbers and channels for unknown controller parameters.",
+      "timestamp": 1487,
+      "time": "24:47",
+      "url": "https://www.youtube.com/watch?v=htSXtpGWL5A&t=1487",
+      "quote": "way is go into the S1, edit, use the will see, okay, it's CC 74 on channel 15, and CC 71 for the resonance.",
+      "key": "0bb83b458f6a"
+    },
+    {
+      "text": "Long-press a virtual XY pad control and move the corresponding hardware knob to learn the mapping for X and Y axes.",
+      "timestamp": 1518,
+      "time": "25:18",
+      "url": "https://www.youtube.com/watch?v=htSXtpGWL5A&t=1518",
+      "quote": "we can just long tap on the XY pad, and then learn the X Y with learning the knob.",
+      "key": "11ddd23dea83"
+    },
+    {
+      "text": "Enable spring force on XY pads to make them return to a defined base position, mimicking physical joystick behavior.",
+      "timestamp": 1588,
+      "time": "26:28",
+      "url": "https://www.youtube.com/watch?v=htSXtpGWL5A&t=1588",
+      "quote": "can define a spring force, like um if the XY pad springs back to the base. spring.",
+      "key": "a7b663b5e23b"
+    },
+    {
+      "text": "Rename virtual controller knobs, such as labeling a generic knob as 'LFO', to improve clarity in the control interface.",
+      "timestamp": 1729,
+      "time": "28:49",
+      "url": "https://www.youtube.com/watch?v=htSXtpGWL5A&t=1729",
+      "quote": "if I wanted to rename the button, this knob one is L uh F O. labeled LFO, as you can see.",
+      "key": "d64029a48bba"
+    },
+    {
+      "text": "MIDI learn a fader to control the number of active pulses in a Euclidean sequencer for dynamic rhythm density.",
+      "timestamp": 1799,
+      "time": "29:59",
+      "url": "https://www.youtube.com/watch?v=htSXtpGWL5A&t=1799",
+      "quote": "can do here is long tap on this, MIDI learn, and move a fader, for example. on this fader.",
+      "key": "902f32413832"
+    },
+    {
+      "text": "Use the connection mapping editor to remap any source CC or note to a different destination CC or note, allowing you to connect controllers with fixed CC assignments to any hardware device.",
+      "timestamp": 1853,
+      "time": "30:53",
+      "url": "https://www.youtube.com/watch?v=htSXtpGWL5A&t=1853",
+      "quote": "channels it can send. That all doesn't matter with Raspy Media Hub because you can map all CCs to other CCs. So for example if my launch control would only be able to send maybe I don't know CC one on channel one and I want it to be CC 16 on channel 15 or something.",
+      "key": "565beba99af9"
+    },
+    {
+      "text": "Enable the 'pass through' option in a MIDI mapping to send the original, unmodified note or CC value in addition to the mapped value, useful for maintaining compatibility with multiple devices.",
+      "timestamp": 2018,
+      "time": "33:38",
+      "url": "https://www.youtube.com/watch?v=htSXtpGWL5A&t=2018",
+      "quote": "channel, and uh, you have a button here the pass through, uh, which allows you to, uh, send the original, note or CC, um, in addition to uh, the mapped value.",
+      "key": "45f150cfd5d0"
+    },
+    {
+      "text": "Map note-on/note-off events to CC values to create toggle switches for functions like mute states, defining specific on and off values in the mapping settings.",
+      "timestamp": 1954,
+      "time": "32:34",
+      "url": "https://www.youtube.com/watch?v=htSXtpGWL5A&t=1954",
+      "quote": "hope Uh, and you can um, also use the same as a toggle on and off, so it will go to 127 or whatever you define here the on value and off values uh, on on the last row. Um, and toggle maybe mute states, for example. Uh, I do this heavily with the on off buttons on my uh, Launch Control.",
+      "key": "43733f3cfe51"
+    },
+    {
+      "text": "Use the Euclidean sequencer's 'tune spread' parameter to control the pitch variation of played notes, allowing for improvisation by setting it to zero for exact pitch or higher for random variations.",
+      "timestamp": 2068,
+      "time": "34:28",
+      "url": "https://www.youtube.com/watch?v=htSXtpGWL5A&t=2068",
+      "quote": "what would be nice is the tune spread. This is in the Euclidean, a method to, yeah, let it freely or with restrictions choose if it plays other notes than the ones you wanted. Like if I just tap on D, now you hear different notes. And if I put this to zero, you only hear the D",
+      "key": "77734b8b061d"
+    },
+    {
+      "text": "Assign specific MIDI channels to each track in the Tracker interface by tapping the pencil icon, enabling you to route different tracks to different hardware devices or software instruments.",
+      "timestamp": 2215,
+      "time": "36:55",
+      "url": "https://www.youtube.com/watch?v=htSXtpGWL5A&t=2215",
+      "quote": "first track on channel one. No, in all tracks on channel one. Okay, let's change this. Just tap the pencil icon and we can define the track channels here. So let's define this to 1 2 3 4. Um no, let's have three threes and then four, five, and six.",
+      "key": "9e00ebd40186"
+    },
+    {
+      "text": "Configure the Tracker to send MIDI clock and transport messages to act as the master clock for your entire RaspiMIDIHub setup, synchronizing all connected devices.",
+      "timestamp": 2239,
+      "time": "37:19",
+      "url": "https://www.youtube.com/watch?v=htSXtpGWL5A&t=2239",
+      "quote": "Um and we have send clock and send transport. So if your tracker is your main yeah, device on on the RasPi MIDI up, then you can use this as the master clock, too.",
+      "key": "4a6a4a432732"
+    },
+    {
+      "text": "Live record MIDI notes into the Tracker by connecting a keyboard controller to the Tracker's input port and ensuring both are set to the same MIDI channel, such as channel 16 for auto-channel.",
+      "timestamp": 2366,
+      "time": "39:26",
+      "url": "https://www.youtube.com/watch?v=htSXtpGWL5A&t=2366",
+      "quote": "here. The other possibility is just to send the um keyboard, which is the uh Impact, to the tracker. Add connection, and now if I go back to the tracker, I should be able to Okay, this is the wrong input uh port. Now, I have the tracker, which needs the auto channel,",
+      "key": "c1034db293af"
+    },
+    {
+      "text": "Create pattern variations in the Tracker by long-tapping a pattern to override it from the current one, then selecting notes with shift-click to transpose them to a new pitch.",
+      "timestamp": 2449,
+      "time": "40:49",
+      "url": "https://www.youtube.com/watch?v=htSXtpGWL5A&t=2449",
+      "quote": "Just long tap on the another pattern override from current, switch to the other pattern and um go on this column and if you click shift, you can mark all these and transpose maybe to here.",
+      "key": "40fd06ca321d"
+    },
+    {
+      "text": "Use Shift+P in the tracker to immediately switch between loaded patterns without waiting for the cursor to reach the top.",
+      "timestamp": 2553,
+      "time": "42:33",
+      "url": "https://www.youtube.com/watch?v=htSXtpGWL5A&t=2553",
+      "quote": "If you want to immediately switch patterns, you just shift P. yeah, switch patterns immediately. So,",
+      "key": "7fb0443f47eb"
+    },
+    {
+      "text": "When recording chords in the tracker, ensure the number of notes played does not exceed the number of active channels, as excess notes are discarded.",
+      "timestamp": 2571,
+      "time": "42:51",
+      "url": "https://www.youtube.com/watch?v=htSXtpGWL5A&t=2571",
+      "quote": "allows. If you have multiple channels um here. You can record notes as a chord notes, the fourth is lost. So, it",
+      "key": "0680028e4d35"
+    },
+    {
+      "text": "Monitor the Sys Info tab to check CPU temperature, uptime, and load indicators to ensure the Raspberry Pi has sufficient resources for your MIDI setup.",
+      "timestamp": 2617,
+      "time": "43:37",
+      "url": "https://www.youtube.com/watch?v=htSXtpGWL5A&t=2617",
+      "quote": "entries. The first one is the is the sys things here like the CPU temperature, uh load indicator, which means um there, only 0.3 are in use. The CPU um",
+      "key": "83344276ac16"
+    },
+    {
+      "text": "Check the MIDI latency in the Sys Info tab; values below 20ms are generally imperceptible, with unfiltered MIDI in/out typically around 1ms.",
+      "timestamp": 2675,
+      "time": "44:35",
+      "url": "https://www.youtube.com/watch?v=htSXtpGWL5A&t=2675",
+      "quote": "the latency from the MIDI. So, through around 5 milliseconds, sometimes eight. Everything below 20 is not noticeable, about 1 millisecond, which is really,",
+      "key": "99ef97382e73"
+    },
+    {
+      "text": "The default Wi-Fi access point password for RaspiMIDIHub is 'midihub1', which can be changed in the Network settings tab.",
+      "timestamp": 2724,
+      "time": "45:24",
+      "url": "https://www.youtube.com/watch?v=htSXtpGWL5A&t=2724",
+      "quote": "password for the access point is MIDI Hub 1, which is also on the manual, of Hub 1 default password for the access",
+      "key": "997536b6b8a5"
+    },
+    {
+      "text": "Set the Wi-Fi mode to 'Wi-Fi for updates' to allow the hub to temporarily join a home network to check GitHub for updates while keeping the access point active otherwise.",
+      "timestamp": 2739,
+      "time": "45:39",
+      "url": "https://www.youtube.com/watch?v=htSXtpGWL5A&t=2739",
+      "quote": "Wi-Fi for updates options mean is Wi-Fi for update means press check for updates, it will um and will connect back or bring up the",
+      "key": "ae5b38ac7aa4"
+    },
+    {
+      "text": "Enable USB tethering on a connected phone to provide internet access to the RaspiMIDIHub via USB, which is faster than Wi-Fi for downloading updates.",
+      "timestamp": 2823,
+      "time": "47:03",
+      "url": "https://www.youtube.com/watch?v=htSXtpGWL5A&t=2823",
+      "quote": "this phone I have enabled tether USB tethering, which will share the um yeah, because now I have network over USB, which is faster and the updates go go",
+      "key": "bdc87543913a"
+    },
+    {
+      "text": "Use the Ethernet port to connect the Raspberry Pi directly to a router for internet access and updates, avoiding the need for Wi-Fi configuration.",
+      "timestamp": 2844,
+      "time": "47:24",
+      "url": "https://www.youtube.com/watch?v=htSXtpGWL5A&t=2844",
+      "quote": "Um also the Raspberry Pi has an Ethernet in internet on your on your Ethernet or router for updates, you don't have to internet then, check for updates,",
+      "key": "2a29a7927481"
+    },
+    {
+      "text": "Set the MIDI routing default to 'Disconnected' to prevent newly plugged-in devices from automatically connecting to all other devices, allowing for manual routing control.",
+      "timestamp": 2885,
+      "time": "48:05",
+      "url": "https://www.youtube.com/watch?v=htSXtpGWL5A&t=2885",
+      "quote": "um there's a routing default, which is trust me on this. Disconnected means devices are not connected to anything. to everything. So, if you just plug in",
+      "key": "b8f6b402905d"
+    },
+    {
+      "text": "Adjust the layout density in the Display settings to a smaller size to fit the interface on phones with smaller screens, such as older Samsung models.",
+      "timestamp": 2931,
+      "time": "48:51",
+      "url": "https://www.youtube.com/watch?v=htSXtpGWL5A&t=2931",
+      "quote": "Um the layout density allows you to switch to a smaller layout for because I are phones which are way smaller. Let me And this one has the smaller screen set",
+      "key": "45607d79d7a0"
+    },
+    {
+      "text": "Customize the interface appearance by selecting different themes in the Display settings, as themes are pluggable CSS files that can be modified or added.",
+      "timestamp": 2991,
+      "time": "49:51",
+      "url": "https://www.youtube.com/watch?v=htSXtpGWL5A&t=2991",
+      "quote": "So, and the the theme selection, of maybe on the camera. So, if I select the themes are pluggable and are just CSS files which you or I can develop.",
+      "key": "240807122c86"
+    },
+    {
+      "text": "Use the Update tab to check for new versions on GitHub and install them, noting that the system keeps three older versions available for rollback.",
+      "timestamp": 3026,
+      "time": "50:26",
+      "url": "https://www.youtube.com/watch?v=htSXtpGWL5A&t=3026",
+      "quote": "we are It's It's telling me the running versions And I can install it here with the versions are kept, too. So, I can at any",
+      "key": "8685d17c50cc"
+    },
+    {
+      "text": "Redefine plugin control mappings by long-tapping a control in the interface or using the settings list to assign specific MIDI learn values to knobs and sliders.",
+      "timestamp": 3053,
+      "time": "50:53",
+      "url": "https://www.youtube.com/watch?v=htSXtpGWL5A&t=3053",
+      "quote": "then there are plugin control mappings. These are the mappings if you long tap at any time you can just tap on one and control interface just by long holding",
+      "key": "d578c829b8f8"
+    },
+    {
+      "text": "Enable spectator mirroring to stream the live state of the user interface, including scroll positions, to a desktop browser for recording or monitoring purposes.",
+      "timestamp": 3086,
+      "time": "51:26",
+      "url": "https://www.youtube.com/watch?v=htSXtpGWL5A&t=3086",
+      "quote": "thing is the spectator mirroring. This transferring the live state of the user everything rendered on the desktop whatever phone you want. This is sent",
+      "key": "b182846a573f"
+    }
+  ]
+}

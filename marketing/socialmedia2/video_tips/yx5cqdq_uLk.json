@@ -1,0 +1,112 @@
+{
+  "video_id": "yx5cqdq_uLk",
+  "title": "Turn ANY Synth into a Complex Arpeggio Machine (Free & Open Source)",
+  "video_url": "https://www.youtube.com/watch?v=yx5cqdq_uLk",
+  "extracted_at": "2026-10-17T10:56:02",
+  "tips": [
+    {
+      "text": "Insert a virtual arpeggiator between your MIDI controller and synth, then disconnect the direct controller-to-synth link to route all notes through the arpeggiator.",
+      "timestamp": 74,
+      "time": "01:14",
+      "url": "https://www.youtube.com/watch?v=yx5cqdq_uLk&t=74",
+      "quote": "let's add an arpeggiator. So, we add a virtual instrument here and use the arpeggiator and we now disconnect the Impact because it's still sending to the Digitone from the Digitone to the arpeggiator and the arpeggiator to the Digitone and right now we have an arpeggiator.",
+      "key": "349610f299a4"
+    },
+    {
+      "text": "Use a Note Splitter virtual instrument to separate low and high notes into different MIDI channels, allowing you to process the bass and melody independently.",
+      "timestamp": 95,
+      "time": "01:35",
+      "url": "https://www.youtube.com/watch?v=yx5cqdq_uLk&t=95",
+      "quote": "So, I'd like uh to have the lower part here as a base. So, what we need here is a virtual instrument called note splitter and we just add this. We disconnect the keyboard from the arp and connect the keyboard to the note splitter first. So, now we have different MIDI's MIDI",
+      "key": "10b26ed52c24"
+    },
+    {
+      "text": "Configure the Note Splitter to assign specific MIDI channels to zones (e.g., channel 3 for bass, channel 6 for melody) to target specific synth patches.",
+      "timestamp": 123,
+      "time": "02:03",
+      "url": "https://www.youtube.com/watch?v=yx5cqdq_uLk&t=123",
+      "quote": "And uh we configure the note splitter. So, let's see what it does. Okay, different instruments right now, but um we don't want these instruments. We want the number three, which is the lower zone, it's channel three. And for the upper zone, we want channel six.",
+      "key": "de396e1fff49"
+    },
+    {
+      "text": "Filter MIDI channels on the connection from the Note Splitter to the Arpeggiator to exclude bass notes, ensuring only the upper melody is arpeggiated.",
+      "timestamp": 152,
+      "time": "02:32",
+      "url": "https://www.youtube.com/watch?v=yx5cqdq_uLk&t=152",
+      "quote": "However, I would like to have the base not arped, so we can configure the connection from the note splitter to the arp and not send the first four channels where my bases are.",
+      "key": "c6d64d024ef6"
+    },
+    {
+      "text": "Route the un-arpeggiated bass notes directly from the Note Splitter to the synth, filtering out the melody channels to create a floating bass line.",
+      "timestamp": 163,
+      "time": "02:43",
+      "url": "https://www.youtube.com/watch?v=yx5cqdq_uLk&t=163",
+      "quote": "Now, it's nothing and now nothing is output because we now need to connect the note splitter to the Digitone directly and configure that and uh we will not send all the others. So, now we have a floating base",
+      "key": "1847346b5b0f"
+    },
+    {
+      "text": "Use a 'Hold' virtual instrument to sustain bass notes without holding keys, and assign a specific controller key to learn and stop the held sound.",
+      "timestamp": 183,
+      "time": "03:03",
+      "url": "https://www.youtube.com/watch?v=yx5cqdq_uLk&t=183",
+      "quote": "Nice. Okay, let's uh do another thing because I'm lazy. I have created a hold instrument which holds notes and uh we will rename this into hold base. Base. Save this. And because I don't want to hold this base",
+      "key": "a18141575df2"
+    },
+    {
+      "text": "Insert a separate 'Hold' instrument for the arpeggiator input to sustain the arp pattern independently, preventing it from stopping when the bass note changes.",
+      "timestamp": 250,
+      "time": "04:10",
+      "url": "https://www.youtube.com/watch?v=yx5cqdq_uLk&t=250",
+      "quote": "now, what I would like is that uh the arp is also held and we need a different hold instrument because um if I change the note on the lower one now, the arp would stop too. So, we need a second hold base. Uh sorry, not hold base, a hold arp instrument.",
+      "key": "4587559dfa63"
+    },
+    {
+      "text": "Learn a specific MIDI note to the 'Hold Arp' instrument to create a dedicated stop key that silences the sustained arpeggio pattern.",
+      "timestamp": 304,
+      "time": "05:04",
+      "url": "https://www.youtube.com/watch?v=yx5cqdq_uLk&t=304",
+      "quote": "Now, we need a note to stop all this, so I'll hold arp, I'll configure the hold arp and learn that uh this key >> [music] >> stops it. Not working.",
+      "key": "f120154c9ee1"
+    },
+    {
+      "text": "Use channel remapping on a connection to duplicate a MIDI channel (e.g., from channel 3 to channel 8) to trigger multiple synth patches simultaneously.",
+      "timestamp": 338,
+      "time": "05:38",
+      "url": "https://www.youtube.com/watch?v=yx5cqdq_uLk&t=338",
+      "quote": "And for this um let's use the connection for the hold base, which goes into the Digitone and add a mapping. So, right now we have channel um I think it was three. >> [music] >> Right, this is the instrument and I want the strings, too.",
+      "key": "e4251e6b6d91"
+    },
+    {
+      "text": "Adjust the pitch of the bass zone in the Note Splitter by transposing it (e.g., 8 steps up) to better fit the key of your arpeggio pattern.",
+      "timestamp": 401,
+      "time": "06:41",
+      "url": "https://www.youtube.com/watch?v=yx5cqdq_uLk&t=401",
+      "quote": "Right now, the base is a little too low for me, so we go into the note splitter and transpose the lower zone eight steps up.",
+      "key": "33a883051674"
+    },
+    {
+      "text": "Add a panic button to your setup that can be pressed at any time to immediately stop all active MIDI notes and silence the entire system.",
+      "timestamp": 414,
+      "time": "06:54",
+      "url": "https://www.youtube.com/watch?v=yx5cqdq_uLk&t=414",
+      "quote": "I've added a panic button, which you can press at all times. This will stop everything.",
+      "key": "10ebb8095c87"
+    },
+    {
+      "text": "Modify the arpeggiator pattern by reducing the step count to a prime number and adding accent velocity to specific steps for rhythmic variation.",
+      "timestamp": 467,
+      "time": "07:47",
+      "url": "https://www.youtube.com/watch?v=yx5cqdq_uLk&t=467",
+      "quote": "go into the arp and make this a little more interesting. So, what I love is reducing the arp steps maybe to five or to some other prime number. Um also giving one of the arps a an accent velocity, which is a bit higher, maybe like, I don't know, 70 or something.",
+      "key": "dbeabfc7bf0d"
+    },
+    {
+      "text": "Transpose individual notes within the arpeggiator pattern or add octave shifts to create more complex and interesting melodic variations.",
+      "timestamp": 484,
+      "time": "08:04",
+      "url": "https://www.youtube.com/watch?v=yx5cqdq_uLk&t=484",
+      "quote": "Um and also maybe change one of the arp notes by some number. Let's listen how it looks. Oh, that's nice. Also, add an octave. Nice.",
+      "key": "0931d13a2265"
+    }
+  ]
+}

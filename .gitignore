@@ -53,6 +53,10 @@ node_modules/
 # ...but keep the committed template for the social-media tool
 !marketing/socialmedia2/.env.example
 
+# Social-media tool: downloaded YouTube transcripts (re-downloadable cache,
+# never committed — the committed content is video_tips/*.json)
+marketing/socialmedia2/cache/
+
 # Playwright MCP
 .playwright-mcp/
 
