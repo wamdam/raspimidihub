@@ -12,6 +12,8 @@ A small framework that autonomously announces RaspiMIDIHub news to Mastodon:
   tips, each with a `?t=` link to the moment the feature is discussed. The
   posting source then picks one tip per run with machine randomness
   (`random.SystemRandom`) — the LLM only wrote the tips, it never selects.
+- **Discord invite** — a fixed invitation to the RaspiMIDIHub Discord
+  community, re-posted every 30 days (Mastodon only, `#community`).
 
 Every post is written by a local LLM for quality, with a deterministic template
 fallback if the LLM is unreachable. Posts go to the **publishers** each source is routed to —

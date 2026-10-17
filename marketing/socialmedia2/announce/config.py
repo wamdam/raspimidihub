@@ -103,6 +103,7 @@ SOURCE_TARGETS = {
     'behind_the_code': ['mastodon'],  # Developer stories, Mastodon only
     'manual-features': ['mastodon'],  # Manual features only, Mastodon only
     'video_tips': ['mastodon'],       # Video tips & tricks, Mastodon only
+    'discord_invite': ['mastodon'],   # Discord invite is pointless on Discord itself
     # 'youtube' / 'github' omitted -> all configured publishers
 }
 
@@ -126,6 +127,7 @@ SOURCE_TAGS = {
     'creative_uses': '#midiidea',
     'behind_the_code': '#devlog',
     'video_tips': '#videotip',       # tip extracted from a video (with t= link)
+    'discord_invite': '#community',  # periodic invite to the Discord community
 }
 
 # --- Schedule (seconds) for the dispatch tick -----------------------------
@@ -141,6 +143,7 @@ SCHEDULE = {
     'behind_the_code': int(_env('SOCIAL_INTERVAL_BEHIND_CODE', 172800)),  # 48h
     'manual-features': int(_env('SOCIAL_INTERVAL_MANUAL_FEATURES', 43200)),  # 12h - manual features only
     'video_tips': int(_env('SOCIAL_INTERVAL_VIDEO_TIPS', 43200)),  # 12h - video tips & tricks
+    'discord_invite': int(_env('SOCIAL_INTERVAL_DISCORD_INVITE', 2592000)),  # 30 days
 }
 
 SITE_URL = _env('SOCIAL_SITE_URL', 'https://raspimidihub.com')

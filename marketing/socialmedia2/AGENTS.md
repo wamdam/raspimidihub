@@ -238,7 +238,8 @@ announce/
     ├── quick_tips.py   # Practical MIDI tips (Mastodon only)
     ├── creative_uses.py # Creative application ideas (Mastodon only)
     ├── behind_the_code.py # Development stories (Mastodon only)
-    └── video_tips.py   # Video tips & tricks: SystemRandom pick from pool
+    ├── video_tips.py   # Video tips & tricks: SystemRandom pick from pool
+    └── discord_invite.py # 30-day community invite (fixed post, Mastodon)
 ```
 
 Tip pool files (content, committed): `video_tips/<video_id>.json`, one per
@@ -630,6 +631,9 @@ SOCIAL_VIDEO_TIPS_DIR=                      # default: <socialmedia2>/video_tips
 SOCIAL_VIDEO_TIPS_LANG=de,en                # transcript languages, in order
 SOCIAL_VIDEO_TIPS_PER_VIDEO=0               # 0 = unlimited (scales with length)
 
+# Discord invite (discord_invite source)
+SOCIAL_INTERVAL_DISCORD_INVITE=2592000      # 30 days
+
 # Scheduling (optional overrides)
 SOCIAL_INTERVAL_YOUTUBE=3600
 SOCIAL_INTERVAL_GITHUB=3600
@@ -719,6 +723,7 @@ ExecStart=<install_dir>/marketing/socialmedia2/.venv/bin/./.venv/bin/python3 -m 
 | creative_uses | 24h | Mastodon | Creative application ideas |
 | behind_the_code | 48h | Mastodon | Development stories |
 | video_tips | 12h | Mastodon | Video tips & tricks (SystemRandom pick, `?t=` link, pool from `video_tips/*.json`) |
+| discord_invite | 30 days | Mastodon | Fixed invite to the Discord community (`#community`); cycle resets like the curated lists |
 
 ## Troubleshooting
 

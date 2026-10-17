@@ -20,6 +20,7 @@ from .mastodon_client import MastodonPoster
 from .scheduler import get_scheduled_sources, SOURCE_TO_CATEGORY
 from .sources.behind_the_code import BehindTheCodeSource
 from .sources.creative_uses import CreativeUsesSource
+from .sources.discord_invite import DiscordInviteSource
 from .sources.evergreen import EvergreenSource
 from .sources.features import FeaturesSource
 from .sources.github import GithubSource
@@ -37,7 +38,8 @@ SOURCES = {s.name: s for s in (
     YouTubeSource(), GithubSource(), FeaturesSource(),
     ManualFeaturesSource(),  # New: 87 features from manual, random order
     JokesSource(), MidiFactsSource(), CreativeUsesSource(), MidiHistorySource(),
-    QuickTipsSource(), BehindTheCodeSource(), VideoTipsSource()
+    QuickTipsSource(), BehindTheCodeSource(), VideoTipsSource(),
+    DiscordInviteSource()
 )}
 
 

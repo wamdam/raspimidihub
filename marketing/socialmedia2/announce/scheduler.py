@@ -25,7 +25,7 @@ CATEGORIES = {
                     'video_tips'],
     'product': ['features', 'evergreen', 'github', 'manual-features'],  # manual-features = manual database
     'entertainment': ['jokes', 'behind_the_code'],
-    'community': ['youtube'],
+    'community': ['youtube', 'discord_invite'],
 }
 
 # Reverse mapping: source -> category
