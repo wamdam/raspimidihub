@@ -276,9 +276,17 @@ def main():
         rc |= run_source(name, do_post=args.post, force=args.force,
                          state=state, llm=llm, publishers=publishers,
                          topic_tracker=topic_tracker)
-    if not args.force:
-        topic_tracker.save()
-    state.save()
+    # A dry-run/force run mutates nothing, so a read-only state dir must not
+    # turn the preview into a crash. A real --post run MUST persist its marks
+    # (losing them means double-posting), so that one fails loudly.
+    try:
+        if not args.force:
+            topic_tracker.save()
+        state.save()
+    except OSError as e:
+        if args.post:
+            raise
+        print(f"⚠️  state dir read-only ({e}) — dry-run, nothing to persist.")
     sys.exit(rc)
 
 
