@@ -24,7 +24,7 @@ ROSETUP_DEB_FILE = dist/$(ROSETUP_DEB_NAME).deb
 
 PI_HOST = user@10.1.1.2
 
-.PHONY: all clean deb deb-rosetup deploy deploy-rosetup install uninstall test test-pi run demo lint fmt fmt-check screenshots perf manual manual-deps manual-clean image image-release
+.PHONY: all clean deb deb-rosetup deploy deploy-rosetup deploy-website install uninstall test test-pi run demo lint fmt fmt-check screenshots perf manual manual-deps manual-clean manual-web image image-release
 
 all: deb deb-rosetup
 
@@ -223,7 +223,9 @@ release: $(DEB_FILE) $(ROSETUP_DEB_FILE)
 WEBHOST = user@statlergrooves.com
 WEBROOT = /home/user/webhosting/raspimidihub.com
 
-deploy-website:
+# deploy-website also (re)builds website/manual/<major>/ so the site
+# always ships the manual matching the current sources.
+deploy-website: manual-web
 	rsync -av --delete website/ $(WEBHOST):$(WEBROOT)/
 
 # --- Pi deployment ---
@@ -374,11 +376,17 @@ endif
 perf:
 	.venv/bin/python scripts/perf/perf.py --target=$(TARGET) $(PERF_ARGS)
 
-# --- Manual (PDF build via pandoc + xelatex) ---
+# --- Manual (PDF via pandoc + xelatex, HTML via pandoc) ---
 # `make manual`       -- build docs/manual/raspimidihub-manual.pdf
+#                        AND raspimidihub-manual.html from the same
+#                        sources. The HTML build only needs pandoc.
+# `make manual-web`   -- publish the HTML manual under
+#                        website/manual/<major>/ (index.html + css +
+#                        js + screenshots) and write the
+#                        website/manual/index.html redirect.
 # `make manual-deps`  -- apt-install the LaTeX toolchain (~700 MB,
 #                        one-time; needs sudo).
-# `make manual-clean` -- remove the built PDF.
+# `make manual-clean` -- remove the built PDF and HTML.
 #
 # The chapter sources, the metadata block, the SVG diagram, the
 # screenshots, and the header.tex template are all tracked here as
@@ -386,6 +394,16 @@ perf:
 
 MANUAL_DIR     = docs/manual
 MANUAL_PDF     = $(MANUAL_DIR)/raspimidihub-manual.pdf
+MANUAL_HTML    = $(MANUAL_DIR)/raspimidihub-manual.html
+MANUAL_CSS     = $(MANUAL_DIR)/manual.css
+MANUAL_JS      = $(MANUAL_DIR)/manual.js
+# Major version (first component of VERSION) the HTML manual is
+# published under: raspimidihub.com/manual/6/. Minor/patch releases
+# rebuild that directory in place; when VERSION crosses a major
+# boundary a NEW directory is published and the old one stays in the
+# repo, so deep links from older versions keep working.
+MANUAL_MAJOR   = $(firstword $(subst ., ,$(VERSION)))
+MANUAL_WEB     = website/manual/$(MANUAL_MAJOR)
 MANUAL_VERSION_TEX = $(MANUAL_DIR)/templates/version.tex
 # Date stamped onto the cover. Derived from the top-most version
 # entry in CHANGELOG.txt — that's "the date this release went out"
@@ -397,6 +415,7 @@ MANUAL_SOURCES = $(wildcard $(MANUAL_DIR)/[0-9]*.md) \
                  $(MANUAL_DIR)/templates/header.tex \
                  $(wildcard docs/screenshots/*.png) \
                  docs/screenshots/architecture-block-diagram.svg \
+                 $(MANUAL_CSS) $(MANUAL_JS) \
                  Makefile CHANGELOG.txt
 
 # The apt packages we install for `make manual-deps`. Keep this in
@@ -410,7 +429,7 @@ MANUAL_APT_PACKAGES = \
     librsvg2-bin \
     fonts-dejavu
 
-manual: $(MANUAL_PDF)
+manual: $(MANUAL_PDF) $(MANUAL_HTML)
 
 $(MANUAL_PDF): $(MANUAL_SOURCES)
 	@command -v pandoc   >/dev/null 2>&1 || { \
@@ -442,6 +461,69 @@ $(MANUAL_PDF): $(MANUAL_SOURCES)
 		-o $$(basename $(MANUAL_PDF))
 	@echo "  done -> $(MANUAL_PDF)"
 
+# The HTML manual is a second pandoc output from the SAME sources
+# (no xelatex needed). It references the screenshots as
+# screenshots/... relative to the HTML file, so:
+#   - a gitignored symlink docs/manual/screenshots -> ../screenshots
+#     makes the freshly built HTML viewable in place;
+#   - `manual-web` copies the HTML + css + js + screenshots into
+#     website/manual/<major>/ for deploy-website.
+# Deep links: pandoc derives the heading anchor ids from the heading
+# text (e.g. #the-routing-matrix). Section numbers are added by
+# manual.js in the browser, so the sources stay unnumbered and the
+# ids are stable.
+$(MANUAL_HTML): $(MANUAL_SOURCES)
+	@command -v pandoc   >/dev/null 2>&1 || { \
+		echo "ERROR: pandoc not found."; \
+		echo "       Run 'make manual-deps' first (one-time install)."; \
+		exit 1; }
+	@ln -sfn ../screenshots $(MANUAL_DIR)/screenshots
+	@# manual.js carries the theme bootstrap (runs before the body
+	@# parses, so the palette never flashes) plus the layout/numbering
+	@# wiring on DOMContentLoaded. pandoc has no --jsfiles in 3.1.x,
+	@# so the head include is generated to reference it by src.
+	@printf '<script src="manual.js"></script>\n' > $(MANUAL_DIR)/templates/manual-head.html
+	@echo "  PANDOC $(MANUAL_HTML)  (version $(VERSION), date $(MANUAL_DATE))"
+	@cd $(MANUAL_DIR) && pandoc \
+		metadata.yaml \
+		$$(ls [0-9]*.md [A-Z]-appendix*.md | sort) \
+		--standalone \
+		--toc --toc-depth=3 \
+		--css=manual.css \
+		--include-in-header=templates/manual-head.html \
+		--metadata date="$(MANUAL_DATE)" \
+		--resource-path=.:../screenshots \
+		-o raspimidihub-manual.html \
+	&& sed -i 's|\.\./screenshots/|screenshots/|g' raspimidihub-manual.html
+	@echo "  done -> $(MANUAL_HTML)"
+
+# Assemble website/manual/$(MANUAL_MAJOR)/ from the built HTML and
+# (re)write website/manual/index.html — a redirect to the current
+# major version, so raspimidihub.com/manual/ always lands on the
+# newest manual. Older major-version directories are left untouched
+# and keep serving, so previously posted deep links stay valid.
+manual-web: $(MANUAL_HTML)
+	@rm -rf $(MANUAL_WEB)
+	@mkdir -p $(MANUAL_WEB)/screenshots $(MANUAL_WEB)/fonts
+	@cp $(MANUAL_HTML) $(MANUAL_WEB)/index.html
+	@cp $(MANUAL_CSS) $(MANUAL_JS) $(MANUAL_WEB)/
+	@cp docs/screenshots/*.png docs/screenshots/*.svg $(MANUAL_WEB)/screenshots/
+	@cp website/fonts/*.woff2 $(MANUAL_WEB)/fonts/
+	@# Normalise deployed permissions: editors may have created the
+	@# css/js with owner-only modes (600), which the web server
+	@# cannot read (403).
+	@chmod 644 $(MANUAL_WEB)/manual.css $(MANUAL_WEB)/manual.js
+	@{ \
+	  echo '<!doctype html>'; \
+	  echo '<html lang="en"><head><meta charset="utf-8">'; \
+	  echo "<meta http-equiv=\"refresh\" content=\"0; url=/manual/$(MANUAL_MAJOR)/\">"; \
+	  echo '<meta name="viewport" content="width=device-width, initial-scale=1">'; \
+	  echo '<title>RaspiMIDIHub Manual</title></head><body>'; \
+	  echo "<p>RaspiMIDIHub User Manual — <a href=\"/manual/$(MANUAL_MAJOR)/\">open the manual</a>.</p>"; \
+	  echo '</body></html>'; \
+	} > website/manual/index.html
+	@echo "  manual web -> $(MANUAL_WEB)/  (/manual/ redirects to /manual/$(MANUAL_MAJOR)/)"
+
 manual-deps:
 	@echo "Installing LaTeX toolchain for manual PDF build."
 	@echo "Packages: $(MANUAL_APT_PACKAGES)"
@@ -450,4 +532,4 @@ manual-deps:
 	sudo apt-get install -y $(MANUAL_APT_PACKAGES)
 
 manual-clean:
-	rm -f $(MANUAL_PDF)
+	rm -f $(MANUAL_PDF) $(MANUAL_HTML)

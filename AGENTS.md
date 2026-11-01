@@ -69,7 +69,19 @@ remove chapters.
    ("see chapter X.Y"), check that the target still says what you
    referenced. Renumbering or restructuring across chapters is
    the most common source of subtly-broken docs.
-4. **Screenshots.**
+4. **Deep links (HTML manual).** The manual is also published as
+   `raspimidihub.com/manual/<major>/` (`make manual` builds the
+   HTML, `make manual-web` publishes it, `deploy-website` ships
+   it), and social-media posts deep-link into it. Heading anchors
+   are pandoc slugs of the heading text (`#the-routing-matrix`);
+   section numbers are added by the browser only. So: **keep
+   existing heading text stable** — rewording a heading breaks
+   every posted deep link to it. If a heading must change, pin
+   the slug: `# New title {#old-slug}`. Only **major** version
+   bumps move the manual to a new directory; never delete or
+   rename an older `website/manual/<major>/` directory. Details
+   in `docs/manual/README.md`.
+5. **Screenshots.**
    - If the UI moved enough that an existing screenshot is now
      misleading, regenerate it: `make screenshots`. By default this
      spins up a throwaway local demo (real ALSA + `snd-virmidi`
@@ -87,12 +99,12 @@ remove chapters.
      states), add a `Screenshots needed` entry at the bottom of
      the chapter with the proposed filename and what the shot
      should show. Capture later from real hardware.
-5. **Version bump.** When a release goes out, bump `version:` in
+6. **Version bump.** When a release goes out, bump `version:` in
    `docs/manual/metadata.yaml` and the `Documented release` line
    in `docs/manual/README.md`. Bumping mid-development is also
    fine -- the field tracks the *running* build the manual was
    last verified against.
-6. **CHANGELOG + manual are complementary.** The changelog is the
+7. **CHANGELOG + manual are complementary.** The changelog is the
    terse one-liner per release; the manual is the prose. Both
    need to move together for user-visible changes.
 

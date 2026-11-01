@@ -1,8 +1,10 @@
 # RaspiMIDIHub User Manual — Source
 
 This directory contains the source for the RaspiMIDIHub User Manual.
-Each chapter lives in its own Markdown file. The whole set is meant to
-be rendered to `raspimidihub-manual.pdf` with pandoc.
+Each chapter lives in its own Markdown file. The whole set is rendered
+by `make manual` to `raspimidihub-manual.pdf` **and**
+`raspimidihub-manual.html` with pandoc (the HTML build is what
+`make manual-web` publishes under `website/manual/<major>/`).
 
 **Documented release:** auto-derived at build time. `make manual`
 reads the Makefile's `VERSION` and the top-most date entry in
@@ -48,22 +50,57 @@ Each chapter file starts with a `# N. Title` heading and is currently
 a brief overview of the topics it will cover. Subsections will be
 filled in chapter-by-chapter in subsequent passes.
 
-## Building the PDF
+## Building the manual (PDF and HTML)
 
 ```bash
-cd docs/manual
-pandoc metadata.yaml *.md \
-  --pdf-engine=xelatex \
-  --toc --toc-depth=3 \
-  --number-sections \
-  --resource-path=.:../screenshots \
-  -o raspimidihub-manual.pdf
+make manual
 ```
 
-Screenshots referenced from the chapters live in `docs/screenshots/`
-(one directory up). Reference them as `../screenshots/<file>.png` from
-inside a chapter so pandoc and the GitHub web-renderer both resolve
-them.
+builds **both** artifacts from the same sources:
+
+- `raspimidihub-manual.pdf` — pandoc + xelatex (needs the toolchain
+  from `make manual-deps`),
+- `raspimidihub-manual.html` — a second pandoc run, needs only
+  pandoc, so it builds even without the LaTeX toolchain. Open it
+  straight from `docs/manual/` (a `screenshots` symlink is created
+  for local preview) or publish it for the web with
+  `make manual-web`.
+
+Both artifacts are gitignored build outputs; never edit them.
+`make manual-clean` removes them.
+
+### The HTML manual on the web
+
+`make manual-web` publishes the HTML manual into
+`website/manual/<major>/` (index.html + manual.css + manual.js +
+screenshots + fonts, where `<major>` is the first component of the
+Makefile's `VERSION`, currently `6`) and writes a
+`website/manual/index.html` redirect so `raspimidihub.com/manual/`
+always lands on the newest manual. `deploy-website` runs it
+automatically before the rsync.
+
+**Deep links.** Heading anchors are pandoc's slugs of the heading
+text — e.g. `raspimidihub.com/manual/6/#the-routing-matrix` or
+`.../6/#reading-the-grid`. Section numbers are added by `manual.js`
+in the browser only (the sources stay unnumbered, so the PDF and the
+HTML agree without duplicating the numbers in the Markdown).
+Consequences for authors:
+
+- **Keep existing heading text stable.** The slug *is* the link;
+  rewording a heading breaks every deep link that pointed at it.
+  If a heading must change, keep the slug alive by pinning it:
+  `# New title {#old-slug}`.
+- New headings get new slugs — nothing to do.
+- Screenshot images carry no anchors (link to the enclosing section
+  instead).
+
+**Versioning.** Only **major** versions get new directories.
+Minor/patch releases rebuild `manual/6/` in place. When `VERSION`
+crosses a major boundary, `make manual-web` publishes `manual/7/` and
+the old directory stays in the repo and on the server, so deep links
+posted for the old version keep working. Never delete or rename an
+older `website/manual/<major>/` directory; commit the new one when
+the release goes out.
 
 ## Screenshots
 

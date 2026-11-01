@@ -1,0 +1,454 @@
+/* RaspiMIDIHub User Manual — HTML build styling.
+   Palette and tokens mirror website/style.css so the manual feels
+   like part of the site. Theme bootstrap + layout helpers live in
+   manual.js (inlined into <head> by `make manual`). */
+
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400 700;
+  src: url('fonts/inter-latin.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400 700;
+  src: url('fonts/inter-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-024F, U+0259, U+1E00-1EFF, U+2020,
+                 U+20A0-20AB, U+20AD-20CF, U+2113, U+2C60-2C7F,
+                 U+A720-A7FF;
+}
+
+:root {
+  /* Dark palette (default when no data-theme attribute is set —
+     same as the website). */
+  --bg: #0d0d1a;
+  --bg-light: #1a1a2e;
+  --bg-card: #16213e;
+  --accent: #e94560;
+  --accent-glow: rgba(233, 69, 96, 0.3);
+  --turquoise: #00d4aa;
+  --turquoise-glow: rgba(0, 212, 170, 0.2);
+  --text: #e0e0e0;
+  --text-muted: #8892a4;
+  --text-bright: #ffffff;
+  --border-soft: rgba(255, 255, 255, 0.08);
+  --code-bg: #10101f;
+  --shadow-strong: rgba(0, 0, 0, 0.5);
+  --radius: 12px;
+  --toc-width: 300px;
+}
+
+:root[data-theme='light'] {
+  --bg: #f7f7fb;
+  --bg-light: #ffffff;
+  --bg-card: #ffffff;
+  --accent: #e94560;
+  --accent-glow: rgba(233, 69, 96, 0.18);
+  --turquoise: #009e80;
+  --turquoise-glow: rgba(0, 158, 128, 0.15);
+  --text: #2a2a35;
+  --text-muted: #6b7280;
+  --text-bright: #111118;
+  --border-soft: rgba(0, 0, 0, 0.08);
+  --code-bg: #eef0f6;
+  --shadow-strong: rgba(0, 0, 0, 0.18);
+}
+
+/* ------------------------------------------------------------------ */
+/* Layout: sticky TOC sidebar + fluid content column                    */
+/* ------------------------------------------------------------------ */
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 24px;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto,
+    'DejaVu Sans', sans-serif;
+  font-size: 16px;
+  line-height: 1.65;
+}
+
+.manual-toc {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: var(--toc-width);
+  overflow-y: auto;
+  padding: 24px 16px 32px 20px;
+  background: var(--bg-light);
+  border-right: 1px solid var(--border-soft);
+  scrollbar-width: thin;
+}
+
+.manual-main {
+  margin-left: var(--toc-width);
+  padding: 48px 56px 96px;
+  max-width: 1000px;
+}
+
+/* TOC contents (pandoc's #TOC div, moved here by manual.js) */
+.manual-toc #TOC {
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+.manual-toc #TOC > ul {
+  margin: 0;
+}
+.manual-toc ul {
+  list-style: none;
+  margin: 0;
+  padding-left: 14px;
+  border-left: 1px solid var(--border-soft);
+}
+.manual-toc > #TOC > ul {
+  border-left: none;
+  padding-left: 0;
+}
+.manual-toc li {
+  margin: 2px 0;
+}
+.manual-toc a {
+  color: var(--text-muted);
+  text-decoration: none;
+  display: block;
+  padding: 3px 6px;
+  border-radius: 6px;
+  overflow-wrap: anywhere;
+}
+.manual-toc a:hover {
+  color: var(--text-bright);
+  background: var(--bg-card);
+}
+.manual-toc a.active {
+  color: var(--turquoise);
+  background: var(--turquoise-glow);
+}
+/* Deeper TOC levels are slightly smaller; chapters are bright. */
+.manual-toc ul ul {
+  margin-top: 1px;
+}
+.manual-toc ul ul a {
+  font-size: 12.5px;
+  padding: 2px 6px;
+}
+
+/* ------------------------------------------------------------------ */
+/* Theme toggle (mirrors website/index.html)                            */
+/* ------------------------------------------------------------------ */
+
+.theme-toggle {
+  position: fixed;
+  top: 14px;
+  right: 18px;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 12px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-muted);
+  background: var(--bg-card);
+  border: 1px solid var(--border-soft);
+  border-radius: 999px;
+  cursor: pointer;
+  box-shadow: 0 4px 14px var(--shadow-strong);
+}
+.theme-toggle:hover {
+  color: var(--text-bright);
+  border-color: var(--turquoise);
+}
+.theme-toggle svg {
+  width: 15px;
+  height: 15px;
+}
+:root:not([data-theme='light']) .theme-toggle .icon-light { display: none; }
+:root[data-theme='light'] .theme-toggle .icon-dark { display: none; }
+
+/* Mobile drawer button (revealed by manual.js on narrow screens) */
+.toc-button {
+  display: none;
+  position: fixed;
+  top: 14px;
+  left: 14px;
+  z-index: 60;
+  padding: 7px 12px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-bright);
+  background: var(--accent);
+  border: none;
+  border-radius: 999px;
+  cursor: pointer;
+  box-shadow: 0 4px 14px var(--accent-glow);
+}
+.toc-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: rgba(0, 0, 0, 0.55);
+}
+.toc-backdrop.open {
+  display: block;
+}
+
+@media (max-width: 900px) {
+  .manual-toc {
+    transform: translateX(-100%);
+    transition: transform 0.2s ease;
+    z-index: 45;
+    width: min(85vw, var(--toc-width));
+  }
+  .manual-toc.open {
+    transform: translateX(0);
+    box-shadow: 12px 0 40px var(--shadow-strong);
+  }
+  .manual-main {
+    margin-left: 0;
+    padding: 64px 20px 80px;
+  }
+  .toc-button {
+    display: block;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Title block                                                          */
+/* ------------------------------------------------------------------ */
+
+header#title-block-header {
+  margin-bottom: 40px;
+  padding-bottom: 24px;
+  border-bottom: 2px solid var(--accent);
+}
+header#title-block-header .title {
+  font-size: 40px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--text-bright);
+  margin: 0 0 4px;
+}
+header#title-block-header .subtitle {
+  font-size: 20px;
+  font-weight: 400;
+  color: var(--turquoise);
+  margin: 0 0 10px;
+}
+header#title-block-header .author,
+header#title-block-header .date {
+  color: var(--text-muted);
+  font-size: 14px;
+  margin: 0;
+}
+
+/* ------------------------------------------------------------------ */
+/* Headings — numbers come from manual.js (.secnum spans)               */
+/* ------------------------------------------------------------------ */
+
+h1, h2, h3, h4 {
+  color: var(--text-bright);
+  font-weight: 700;
+  line-height: 1.25;
+  scroll-margin-top: 24px;
+}
+h1 {
+  font-size: 30px;
+  margin: 56px 0 16px;
+  padding-bottom: 10px;
+  border-bottom: 2px solid var(--turquoise);
+}
+h1:first-of-type {
+  margin-top: 0;
+}
+h2 {
+  font-size: 21px;
+  margin: 36px 0 10px;
+}
+h3 {
+  font-size: 17px;
+  margin: 28px 0 8px;
+}
+h4 {
+  font-size: 15px;
+  margin: 22px 0 6px;
+}
+.secnum {
+  color: var(--turquoise);
+  margin-right: 0.45em;
+  font-variant-numeric: tabular-nums;
+}
+/* Keep the heading on screen with its first line. */
+h1, h2, h3, h4 {
+  break-after: avoid;
+}
+
+/* ------------------------------------------------------------------ */
+/* Body text                                                            */
+/* ------------------------------------------------------------------ */
+
+p {
+  margin: 10px 0;
+}
+a {
+  color: var(--turquoise);
+  text-decoration: none;
+}
+a:hover {
+  text-decoration: underline;
+}
+strong {
+  color: var(--text-bright);
+}
+hr {
+  border: none;
+  border-top: 1px solid var(--border-soft);
+  margin: 28px 0;
+}
+ul, ol {
+  padding-left: 24px;
+  margin: 10px 0;
+}
+li {
+  margin: 4px 0;
+}
+
+/* Inline code + fenced blocks */
+code {
+  font-family: 'DejaVu Sans Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  font-size: 0.88em;
+  background: var(--code-bg);
+  border: 1px solid var(--border-soft);
+  border-radius: 5px;
+  padding: 1px 5px;
+}
+pre {
+  background: var(--code-bg);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  overflow-x: auto;
+  font-size: 13.5px;
+  line-height: 1.55;
+}
+pre code {
+  background: none;
+  border: none;
+  padding: 0;
+  font-size: inherit;
+}
+
+/* ------------------------------------------------------------------ */
+/* Tables (wrapped in .table-wrap by manual.js so wide ones scroll)     */
+/* ------------------------------------------------------------------ */
+
+.table-wrap {
+  overflow-x: auto;
+  margin: 14px 0;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius);
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 14px;
+}
+th {
+  background: var(--bg-card);
+  color: var(--text-bright);
+  text-align: left;
+  font-weight: 600;
+}
+th, td {
+  padding: 7px 12px;
+  border-bottom: 1px solid var(--border-soft);
+  vertical-align: top;
+}
+tbody tr:last-child td {
+  border-bottom: none;
+}
+tbody tr:nth-child(even) {
+  background: var(--bg-light);
+}
+/* Let cell content use the table's natural width for the scroll case. */
+.table-wrap table {
+  min-width: 100%;
+}
+
+/* ------------------------------------------------------------------ */
+/* Figures / screenshots                                                */
+/* ------------------------------------------------------------------ */
+
+figure {
+  margin: 20px 0;
+  padding: 12px;
+  background: var(--bg-light);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius);
+}
+figure img {
+  display: block;
+  max-width: 100%;
+  margin: 0 auto;
+  border-radius: 6px;
+}
+figcaption {
+  margin-top: 10px;
+  font-size: 13px;
+  color: var(--text-muted);
+  text-align: center;
+}
+/* Captionless images (the manual's usual case) are not wrapped in
+   <figure> — style them directly. */
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+/* ------------------------------------------------------------------ */
+/* Admonitions (::: note / warning / tip — pass through as div.note)    */
+/* ------------------------------------------------------------------ */
+
+div.note, div.warning, div.tip {
+  margin: 16px 0;
+  padding: 12px 16px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border-soft);
+  border-left-width: 4px;
+  background: var(--bg-light);
+}
+div.note {
+  border-left-color: var(--turquoise);
+}
+div.warning {
+  border-left-color: #f5a623;
+}
+div.tip {
+  border-left-color: var(--accent);
+}
+div.note > :first-child, div.warning > :first-child, div.tip > :first-child {
+  margin-top: 0;
+}
+
+/* ------------------------------------------------------------------ */
+/* Pandoc extras                                                        */
+/* ------------------------------------------------------------------ */
+
+/* {\.unnumbered} headings (pandoc puts the class on the heading). */
+h1.unnumbered, h2.unnumbered, h3.unnumbered {
+  border-bottom: none;
+}
+
+/* Keep the TOC div out of flow if manual.js fails to move it. */
+#TOC {
+  font-size: 14px;
+}
