@@ -26,6 +26,7 @@ from .sources.features import FeaturesSource
 from .sources.github import GithubSource
 from .sources.jokes import JokesSource
 from .sources.manual_features import ManualFeaturesSource
+from .sources.manual_topics import ManualTopicsSource
 from .sources.midi_facts import MidiFactsSource
 from .sources.midi_history import MidiHistorySource
 from .sources.quick_tips import QuickTipsSource
@@ -36,7 +37,8 @@ from .topic_tracker import TopicTracker, extract_topic
 
 SOURCES = {s.name: s for s in (
     YouTubeSource(), GithubSource(), FeaturesSource(),
-    ManualFeaturesSource(),  # New: 87 features from manual, random order
+    ManualFeaturesSource(),  # 87 features from manual database, random order
+    ManualTopicsSource(),  # curated manual deep-links, one a day
     JokesSource(), MidiFactsSource(), CreativeUsesSource(), MidiHistorySource(),
     QuickTipsSource(), BehindTheCodeSource(), VideoTipsSource(),
     DiscordInviteSource()

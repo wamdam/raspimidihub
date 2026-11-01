@@ -239,6 +239,7 @@ announce/
     ├── creative_uses.py # Creative application ideas (Mastodon only)
     ├── behind_the_code.py # Development stories (Mastodon only)
     ├── video_tips.py   # Video tips & tricks: SystemRandom pick from pool
+    ├── manual_topics.py # Curated manual deep-links: SystemRandom pick from topics.json
     └── discord_invite.py # 30-day community invite (fixed post, Mastodon)
 ```
 
@@ -631,6 +632,12 @@ SOCIAL_VIDEO_TIPS_DIR=                      # default: <socialmedia2>/video_tips
 SOCIAL_VIDEO_TIPS_LANG=de,en                # transcript languages, in order
 SOCIAL_VIDEO_TIPS_PER_VIDEO=0               # 0 = unlimited (scales with length)
 
+# Manual topics (manual_topics source — curated manual deep-links)
+SOCIAL_MANUAL_TOPICS_FILE=                  # default: <socialmedia2>/manual_topics/topics.json
+SOCIAL_MANUAL_URL_BASE=https://raspimidihub.com/manual
+SOCIAL_MANUAL_MAJOR=6                       # fallback only; normally derived from the Makefile's VERSION
+SOCIAL_INTERVAL_MANUAL_TOPICS=86400         # 24h — one manual deep-link a day
+
 # Discord invite (discord_invite source)
 SOCIAL_INTERVAL_DISCORD_INVITE=2592000      # 30 days
 
@@ -723,6 +730,7 @@ ExecStart=<install_dir>/marketing/socialmedia2/.venv/bin/./.venv/bin/python3 -m 
 | creative_uses | 24h | Mastodon | Creative application ideas |
 | behind_the_code | 48h | Mastodon | Development stories |
 | video_tips | 12h | Mastodon | Video tips & tricks (SystemRandom pick, `?t=` link, pool from `video_tips/*.json`) |
+| manual_topics | 24h | Mastodon | Curated manual deep-links (`#manual`): SystemRandom pick from `manual_topics/topics.json`, LLM writes from prepared material, deep link `raspimidihub.com/manual/<major>/#<anchor>`, manual screenshot attached when available; cycle resets like the curated lists |
 | discord_invite | 30 days | Mastodon | Fixed invite to the Discord community (`#community`); cycle resets like the curated lists |
 
 ## Troubleshooting

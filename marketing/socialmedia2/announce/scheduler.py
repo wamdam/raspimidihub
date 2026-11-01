@@ -23,7 +23,8 @@ SOURCES = None
 CATEGORIES = {
     'educational': ['midi_facts', 'creative_uses', 'midi_history', 'quick_tips',
                     'video_tips'],
-    'product': ['features', 'evergreen', 'github', 'manual-features'],  # manual-features = manual database
+    'product': ['features', 'evergreen', 'github', 'manual-features',
+                'manual_topics'],  # manual_topics = curated manual deep-links
     'entertainment': ['jokes', 'behind_the_code'],
     'community': ['youtube', 'discord_invite'],
 }

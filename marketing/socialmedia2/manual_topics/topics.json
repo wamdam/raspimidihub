@@ -1,0 +1,327 @@
+{
+  "topics": [
+    {
+      "id": "pi-model-support-matrix",
+      "anchor": "supported-raspberry-pi-models",
+      "title": "Which Pi models actually work",
+      "material": "RaspiMIDIHub runs on stock Raspberry Pi hardware you provide: the Pi Zero 2 W and Pi 3B+ work, the Pi 4B and Pi 5 are recommended, and the Pi 1, Pi 2, and original Pi Zero are not supported at all -- the read-only filesystem and isolated-core reservation require a multi-core ARMv8 system. On a Pi 4B or Pi 5 the access point can run 5 GHz while Bluetooth stays on 2.4 GHz, so the two never share a band.",
+      "key": "0956220cafac"
+    },
+    {
+      "id": "stuck-notes-usb2-fifo",
+      "anchor": "supported-raspberry-pi-models",
+      "title": "Why the 3B+ can stick notes",
+      "material": "On a Pi 3B+ or Zero 2 W the single USB 2.0 bus can be briefly late polling a MIDI keyboard's endpoint under load. Keyboards buffer note-offs in a small on-device FIFO; when the host polls late that FIFO overflows and the note-off is lost before it ever reaches the hub, so the destination synth keeps the note sounding. Measured on a 3B+ with two different keyboards, not reproduced on a Pi 4B with the identical rig. The hub cannot recover a note-off that never arrives; the red Panic! button clears the resulting stuck notes.",
+      "key": "0aefdf5ab6a0"
+    },
+    {
+      "id": "first-boot-led-progress",
+      "anchor": "first-time-setup",
+      "title": "Five LED patterns on first boot",
+      "material": "After flashing the bootstrap image, wait roughly 5 minutes and watch the green ACT LED progress through five patterns: slow heartbeat while booting, medium ~2 Hz blink while the installer downloads, fast ~5 Hz blink during apt install (don't unplug), solid before a 2 s reboot, then steady once the routing service is running and the AP is up. One short flash per second with a long dark gap means the install failed -- SSH in with the wizard's account and run `journalctl -u raspimidihub-bootstrap`.",
+      "key": "19866de3ffc0"
+    },
+    {
+      "id": "ble-wifi-24ghz-coexistence",
+      "anchor": "bluetooth",
+      "title": "Why BLE-MIDI drops on a Pi 3",
+      "material": "On the Pi 3B, 3B+, and Pi Zero 2 W, Bluetooth and WiFi share one chip and one antenna; the AP's continuous 2.4 GHz load can abort BLE-MIDI connections the instant they form. A Pi 4 or Pi 5 keeps the two radios separate, and its AP can run on 5 GHz (Settings -> Network -> AP radio), freeing the band Bluetooth shares. External Bluetooth USB dongles are not supported -- the bridge binds to the on-board adapter only.",
+      "key": "408b1264b94f"
+    },
+    {
+      "id": "pi-as-guitar-pedal",
+      "anchor": "appliance-reliability",
+      "title": "Treat the Pi like a guitar pedal",
+      "material": "Appliance reliability is one of the product's three pillars: a read-only filesystem, a captive-portal access point, power-pull-safe config writes, and an isolated CPU core reserved for the MIDI path. The pitch in the manual: treat the Pi like a guitar pedal -- yank the power, plug it back in next week, it boots to the same state.",
+      "key": "222951a9250d"
+    },
+    {
+      "id": "dirty-state-asterisk",
+      "anchor": "the-dirty-state-asterisk",
+      "title": "The dirty-state asterisk explained",
+      "material": "A dark-red * next to the Routing icon lights up whenever the in-memory state diverges from the saved config -- a new plugin, a rewired cell, a renamed device, a touched filter. Tap Save Config on the Routing tab to clear it. The manual calls it the single most important indicator in the UI: the running unit is not yet what the next boot will look like.",
+      "key": "7ec183fb241b"
+    },
+    {
+      "id": "mixer-8-phone-console",
+      "anchor": "add-a-controller",
+      "title": "Your phone becomes a 48-control console",
+      "material": "Tap Add -> Controller -> Mixer 8 and a new Controller tab appears: 24 knobs, 8 faders, and 16 buttons, defaulting to CCs 16--63 on channel 1. The matrix routes Mixer 8 like any other device -- pick a destination column for the Mixer 8 row and the CCs flow. Long-press one of the four drop buttons at the top to capture the current control state; tap to fire.",
+      "screenshots": [
+        "controller-mixer-8.png"
+      ],
+      "key": "7af2407f168c"
+    },
+    {
+      "id": "routing-matrix-cell-states",
+      "anchor": "reading-the-grid",
+      "title": "Cell colours tell the whole routing story",
+      "material": "The routing matrix has four cell states: unlit (no connection), red (active, no filter or mapping), purple (active with an active filter or mapping), and dimmed (connection saved but at least one side is offline). A live rate meter ticks on cells with traffic, and a pulsing play icon by a row header marks a device sending MIDI Clock — orange when more than one does. Red cells are wired directly in the kernel sequencer with effectively zero added latency; purple ones route through the hub, adding roughly 1–3 ms.",
+      "screenshots": [
+        "01-routing.png"
+      ],
+      "key": "73a592c63704"
+    },
+    {
+      "id": "rack-view-patch-cables",
+      "anchor": "the-rack-view",
+      "title": "Your matrix, drawn as a 19-inch rack",
+      "material": "The Matrix / Rack toggle at the top of the Routing tab shows the same routing as a 19-inch patch bay: each device is a rack unit with an IN jack (receive) on the left and an OUT jack (send) on the right, and each connection is a cable, one colour per source port. A funnel badge marks a filtered or mapped cable; jacks glow on MIDI activity and a clock-sending jack gets a green ring. Patch by tapping one jack then its counterpart, or drag jack to jack — the target shows an \"insert here\" ring and a second finger can scroll the rack while the cable is in hand.",
+      "screenshots": [
+        "01-routing-rack.png"
+      ],
+      "key": "3d4424bac966"
+    },
+    {
+      "id": "midi2-function-blocks-badge",
+      "anchor": "reading-the-grid",
+      "title": "MIDI 2.0 devices expose their function blocks",
+      "material": "On a MIDI 2.0-capable kernel, a device's function blocks — its declared sections, e.g. \"Keys\" and \"Pads\" — become its port rows, and routing, filters, mappings and replug identity work as for any port. A 2.0 badge by the device name (matrix and rack) marks a capable device; struck through means it is forced to MIDI 1.0 via the Use MIDI 2.0 toggle in the device-detail panel. Without kernel support the device is plain MIDI 1.0.",
+      "screenshots": [],
+      "key": "4b886574ac63"
+    },
+    {
+      "id": "remote-hub-groups",
+      "anchor": "remote-hub-groups",
+      "title": "Two hubs, one routing matrix",
+      "material": "Devices mirrored from a peer hub sit at the bottom of the matrix under a violet group row per hub, e.g. `@hub2 · 3 devices`. Tapping the group row collapses or expands it, hiding that hub's rows and columns. Rows show the bare device name while the context-menu title shows the full `TX-7 @hub2`, so twin names across hubs stay unambiguous. An offline peer's devices act like unplugged hardware: dimmed, intact, and reconnecting automatically when the peer returns.",
+      "screenshots": [],
+      "key": "faad89bd7003"
+    },
+    {
+      "id": "note-to-cc-sustain-pedal",
+      "anchor": "note-cc",
+      "title": "Turning footswitch notes into a sustain pedal",
+      "material": "A Note → CC mapping sends the mapped CC at the On value on every Note On and at the Off value on every Note Off — a footswitch that sends notes drives CC 64 (sustain). The Src Note wheel has an Any position at the top that triggers on every incoming note, not just one pitch. Value Source is Fixed (default) or Velocity; Velocity plus Any turns the whole keyboard into a velocity-to-CC pedal.",
+      "screenshots": [
+        "07-mapping-note-to-cc.png"
+      ],
+      "key": "db362d02b7b4"
+    },
+    {
+      "id": "cc-to-cc-range-scaling",
+      "anchor": "cc-cc",
+      "title": "Rescaling knob ranges with CC to CC",
+      "material": "A CC → CC mapping turns each source CC into a destination CC with optional number remap and range scaling. A knob sending CC 16 at 0–127 can be made to feed a synth expecting CC 1 at 0–63 via the In Min / In Max and Out Min / Out Max fields. Swapping Out Min and Out Max inverts the range.",
+      "screenshots": [
+        "08-mapping-cc-to-cc.png"
+      ],
+      "key": "c0a915fc469a"
+    },
+    {
+      "id": "filter-panel-layout",
+      "anchor": "the-panel-layout",
+      "title": "Channels, message types, and mappings in one panel",
+      "material": "Tapping a connected cell and choosing Edit opens the filter panel, which slides up from the bottom with three sections: MIDI Channels (a 4×4 grid of channels 1–16, green dot passes, red dot silently drops), Message Types (toggles for Notes, CCs, PC, Pitch Bend, Aftertouch, SysEx, Clock, MIDI 2.0), and Mappings (the active list plus a + Add Mapping button). Toggles apply instantly — there is no per-cell Save; the dirty-state asterisk fires as soon as a toggle flips.",
+      "screenshots": [
+        "05-filter-panel.png"
+      ],
+      "key": "8afaa3d75a9d"
+    },
+    {
+      "id": "midi-learn-flow",
+      "anchor": "midi-learn-1",
+      "title": "MIDI Learn: tap, play, done",
+      "material": "Every source field in a mapping form has a Learn button: tap it, then play a note or move a knob, and the first recognised event fills the source fields with a pulsing border confirming. Learn times out after ten seconds if nothing arrives. It works both when creating and when editing — follow a changed hardware channel or CC# without retyping.",
+      "screenshots": [],
+      "key": "54411534a046"
+    },
+    {
+      "id": "plugins-are-midi-devices",
+      "anchor": "the-plugin-model",
+      "title": "Plugins are just MIDI devices",
+      "material": "To the matrix a plugin instance is just another device with its own input and output ports: route it, filter it, map it and save it like USB hardware. Behaviour lives in the plugin's configuration panel, routing lives in the matrix. Multiple instances of one plugin can coexist, each with its own parameters.",
+      "key": "00b3f8962a6d"
+    },
+    {
+      "id": "sample-accurate-kernel-scheduling",
+      "anchor": "sample-accurate-scheduling",
+      "title": "Sub-millisecond kernel scheduling",
+      "material": "Pre-known events — a Master Clock tick, a MIDI Delay echo, a bar-quantised drop-button fire — are pre-scheduled in the kernel and leave at the exact target time, with sub-millisecond jitter. Clock-followers like the Arpeggiator or Euclidean fire when the subdivision arrives, so their timing follows the clock source's quality. Purely event-driven plugins add well under a millisecond.",
+      "key": "db138b110f85"
+    },
+    {
+      "id": "cc-long-press-binding",
+      "anchor": "cc-automation",
+      "title": "Long-press any knob to bind a CC",
+      "material": "Every performance-surface control can be bound to an incoming MIDI CC: long-press or right-click the knob to open the binding popup, then set channel + CC by wheel or use the 30-second MIDI Learn listen. The CC value scales the parameter's full range, and simultaneous touch + CC input resolves to one value without flicker. Bindings are per instance and persist in the saved config; MIDI 2.0 controllers drive them at full 32-bit resolution.",
+      "screenshots": [
+        "32-cc-bind-popup.png"
+      ],
+      "key": "7dc53b7bc768"
+    },
+    {
+      "id": "arpeggiator-programmed-step-grid",
+      "anchor": "pattern-modes",
+      "title": "The Arpeggiator's programmed mode",
+      "material": "The Arpeggiator's Pattern wheel has six voicing modes, including programmed: each keypress writes the next-to-fire step, presses between ticks fan into consecutive slots (chord-spread), and the slots persist while any key or sustain is held — full release clears them for a fresh phrase. The step grid adds per-step on/off, accent and ±24 semitone offsets.",
+      "screenshots": [
+        "arpeggiator-play.png"
+      ],
+      "key": "55644b26257e"
+    },
+    {
+      "id": "drop-button-quantized-scenes",
+      "anchor": "dual-slot-scheduling",
+      "title": "Drop buttons fire on the bar line",
+      "material": "Four drop buttons above every play surface snapshot all cells and fire them on tap. In Bar mode with Sync on, the snapshot lands exactly at the next master-clock boundary, pre-scheduled with sub-millisecond accuracy; with Fade on fire each cell sweeps from its current to the captured value across the bar. One fade and one hard drop can queue side by side — the hard drop always wins, and the fade keeps rising right up to its bar line: that is what a riser is for.",
+      "key": "380b91abd436"
+    },
+    {
+      "id": "controller-templates-one-cc-per-cell",
+      "anchor": "the-four-templates",
+      "title": "Browser controllers that mirror hardware",
+      "material": "The four controller templates — Mixer 8 (24 knobs / 8 faders / 16 buttons), FX 6, Performance 16 (16 macro knobs + 4 scene buttons) and XY 4 (2 XY pads) — are fullscreen tap-to-play surfaces that send CCs over MIDI. Every cell sends one CC with On and Off values, and it is symmetric in / out: an incoming CC with the same channel + CC silently mirrors the cell. Long-press a cell to rebind it or MIDI-Learn it from a hardware twist.",
+      "key": "ddd6cab53761"
+    },
+    {
+      "id": "xy-pad-spring-return",
+      "anchor": "xy-pad-spring",
+      "title": "XY pads that spring back",
+      "material": "The XY pads on the XY 4 can spring back to a home position on release: per cell you set Force (0–127, zero disables, higher pulls the dot back faster) and Home — Bottom-left or Centre. With the spring on, the return fires a CC per axis, so the pad behaves like a physical fader that snaps back to rest.",
+      "key": "66d66a98989a"
+    },
+    {
+      "id": "euclidean-three-layers",
+      "anchor": "the-three-layers",
+      "title": "Three layers of Euclidean rhythm",
+      "material": "The Euclidean sequencer distributes held notes as an evenly-distributed (Bjorklund) pattern over Steps, composed of three layers: the Bjorklund distribution (Pulses / Steps / Rotate), a sine window wave (Phase / Cycles / Open) and per-step manual overrides (force-on / force-off). Pulses=4, Steps=16 is four-on-the-floor; 3/8 is the tresillo; 5/8 the cinquillo.",
+      "screenshots": [
+        "euclidean-play.png"
+      ],
+      "key": "96f9ab8b7284"
+    },
+    {
+      "id": "cartesian-rene-two-clocks",
+      "anchor": "concept",
+      "title": "A 2D sequencer in the spirit of the René",
+      "material": "The Cartesian is a 2D sequencer in the spirit of the Make Noise René: a square grid of cells swept by two independent clocks — Rate fires the next cell along the Path, Inv. Rate steps the grid through chord inversions. It plays no fixed melody: the note you hold is the root, each cell adds a semitone offset, and the whole figure transposes with what you play.",
+      "screenshots": [
+        "cartesian-play.png"
+      ],
+      "key": "a73170c0be84"
+    },
+    {
+      "id": "tracker-8-voice-song-sequencer",
+      "anchor": "concept-1",
+      "title": "The Tracker: 8 voices, 16 pages",
+      "material": "The Tracker is an 8-voice step sequencer, the richest of the four play surfaces: 8 voice columns (T1..T8), 16 hex-numbered rows per page, up to 16 pages chained linearly and looping back to page 0. Use it as a song-section sequencer — drums, bass and stabs in one instance — or as a hands-free clock master and transport source.",
+      "screenshots": [
+        "tracker.png"
+      ],
+      "key": "8231d2049fa1"
+    },
+    {
+      "id": "ble-bridge-drops-sysex-and-resets",
+      "anchor": "message-coverage",
+      "title": "Why BLE MIDI skips SysEx and resets",
+      "material": "The built-in BLE-MIDI bridge carries Notes, CC, Program Change, Pitch Bend, Aftertouch, MIDI Clock, Start/Stop/Continue, and Song Position — but SysEx is not bridged in either direction, so firmware updates and patch dumps need USB or DIN. Active Sensing (0xFE) and Reset (0xFF) are deliberately dropped: Active Sensing would saturate the BLE link, and Reset can panic-stop everything downstream.",
+      "key": "de38eaf8f37b"
+    },
+    {
+      "id": "bt-bonds-survive-hard-power-cut",
+      "anchor": "persistence-across-power-off",
+      "title": "Bluetooth pairing survives the power cut",
+      "material": "Pairing state is snapshotted to the boot partition on every change and restored on boot, so BlueZ bonds survive reboots and hard power-offs — the write uses the same brief remount cycle as Save Config. BLE peripherals do not initiate reconnection themselves, so the Pi reconnects every paired device at boot; one that is off or out of range shows as paired-but-offline until you long-press its row or column header and tap Reconnect.",
+      "key": "7532f6bcd392"
+    },
+    {
+      "id": "pi3-shared-radio-ble-test",
+      "anchor": "troubleshooting",
+      "title": "The Pi 3 shared-radio trap",
+      "material": "Pi 3-class boards (3B, 3B+, Zero 2 W) share one 2.4 GHz radio between Bluetooth and WiFi, so a running access point can starve BLE connects. The telltale is BlueZ logging `le-connection-abort-by-local` — and the manual's confirmation test is to connect over Ethernet, run `systemctl stop raspimidihub-hostapd`, and re-scan: success means RF coexistence. No software fix exists; it is an RF limit, and Pi 4 / 5 have separate radios.",
+      "key": "cf611c812917"
+    },
+    {
+      "id": "ping-pong-autosave-slots",
+      "anchor": "autosave-and-resume-1",
+      "title": "Ping-pong autosave: two slots, one CRC",
+      "material": "The autosave never overwrites in place: it alternates between two gzip slots, autosave-0 and autosave-1, so a power cut mid-write can corrupt only the slot being written — and a torn write fails the gzip CRC on decompress, so boot just uses the other slot. The resume order on boot is the newest valid autosave, then config.json, then its .bak, then defaults.",
+      "key": "3830dbbe2a6e"
+    },
+    {
+      "id": "backup-checkpoints-no-clock",
+      "anchor": "backup-checkpoints",
+      "title": "Backup checkpoints with no real-time clock",
+      "material": "Every Save Config drops a compressed rolling checkpoint under Settings → Backup, keeping the last 50. With no real-time clock, ages are uptime-based: '30s ago' is only honest within the current boot, older rows show 'before last reboot' and order by a monotonic #number alone. Each row's summary is a coarse diff vs the previous checkpoint, e.g. '+1 instrument · −18 mappings'.",
+      "screenshots": [
+        "32-settings-backup.png"
+      ],
+      "key": "a2642ff923ad"
+    },
+    {
+      "id": "spectator-mirror-into-obs",
+      "anchor": "spectator-mirroring",
+      "title": "Mirror your rig into OBS live",
+      "material": "The mirror URL `/?spectate=<conn_id>` re-renders another device's UI with effectively zero latency — no screen capture, no scrcpy — including touch ripples where it is tapped, and OBS's Browser Source renders it natively at any resolution. Mirroring costs the source nothing until a spectator opens the URL and stops when the last one closes; a `chroma=<color>` param paints a magenta backdrop that OBS's Chroma Key filter cuts cleanly.",
+      "screenshots": [
+        "36-settings-spectator.png",
+        "37-spectator-mirror.png"
+      ],
+      "key": "30c5c9170792"
+    },
+    {
+      "id": "led-status-patterns",
+      "anchor": "led-status",
+      "title": "Reading the Pi's LEDs as status",
+      "material": "The green ACT LED is repurposed from its OS default (SD-card activity) to service health: steady on means running normally, flickering means MIDI activity, fast blink with the red PWR LED on means a config fallback (error), and off means the service is stopped. The red PWR LED keeps its hardware default of 'power present'.",
+      "key": "8816b7770453"
+    },
+    {
+      "id": "update-install-three-paths",
+      "anchor": "software-updates-the-three-paths",
+      "title": "Three paths to install an update",
+      "material": "Settings → Software Versions checks GitHub and downloads anything newer than the running build, keeping the latest three .deb files on disk — once a deb is on disk, Install needs no internet at all. Ethernet and USB tethering keep the AP up; the WiFi-for-updates mode flips wlan0 to client to fetch the deb and the AP drops ~30 seconds each way. If anything hangs in client mode, a 180-second watchdog reverts the Pi to AP mode.",
+      "key": "c25521b76597"
+    },
+    {
+      "id": "half-time-clock-rig",
+      "anchor": "drum-machine-sequencer-with-master-clock",
+      "title": "Half-Speed Clock From One Drum Machine",
+      "material": "A drum machine generates MIDI clock, a sequencer-equipped synth slaves to it, and a second synth wants clock at half the rate. Add the Master Clock plugin — here it is a display, not a source — mirroring the incoming clock with bar counter and beat meter — plus a Clock Divider set to Divide by 2. Wire Drum Machine → Sequencer Synth, Drum Machine → Clock Divider, and Clock Divider → Slow Synth, then verify the Master Clock's BPM readout matches the drum machine during play.",
+      "key": "558cc84885c8"
+    },
+    {
+      "id": "rate-meter-not-ticking",
+      "anchor": "the-device-shows-in-the-matrix-but-no-rate-meter-ticks",
+      "title": "When the Rate Meter Won't Tick",
+      "material": "The device shows in the matrix but no rate meter ticks: open the device's detail panel and watch the MIDI Monitor. Silent on the source side means the device is not sending — cable, port, or device-side configuration. Events at the source but not the destination? Open the cell → Edit and check the channel filter (anything red?), the message-type filter (Notes / CCs / Clock disabled?), and any mappings.",
+      "key": "e7b83bc704ca"
+    },
+    {
+      "id": "orange-play-icon-clock-fight",
+      "anchor": "multiple-clock-sources",
+      "title": "Orange Play Icon: Your Clocks Are Fighting",
+      "material": "An orange (not green) pulsing play icon next to a row header means more than one device is sending MIDI Clock. Pick one clock master and disable clock output on every other emitter — in its settings, or via the Clock message-type filter on its outgoing cells.",
+      "key": "30dc09f1bbe8"
+    },
+    {
+      "id": "red-cells-are-kernel-routed",
+      "anchor": "how-midi-flows",
+      "title": "Red Cells Bypass All Software",
+      "material": "A connection without filter or mapping is wired at the kernel level: events pass through no RaspiMIDIHub code, the added latency is effectively zero (sub-microsecond), and the matrix shows it as a red cell. Add a channel filter, a message-type filter, or any mapping and the event is received, transformed, and re-emitted in software — roughly 1–3 ms, shown as a purple cell. Toggling a filter off can shave a couple of milliseconds on a latency-critical chain.",
+      "key": "d39719ee3d6d"
+    },
+    {
+      "id": "midi2-ump-kernel-requirements",
+      "anchor": "midi-2.0-kernel-requirements",
+      "title": "MIDI 2.0 Sleeps Until the Kernel Wakes",
+      "material": "The hub detects at startup whether the system can speak MIDI 2.0 (UMP) and reports the result in GET /api/system under midi2. It needs alsa-lib ≥ 1.2.10 (Raspberry Pi OS Trixie ships 1.2.14; Bookworm's 1.2.8 predates UMP entirely) plus a kernel with CONFIG_SND_SEQ_UMP, CONFIG_SND_USB_AUDIO_MIDI_V2 and CONFIG_SND_UMP enabled — stock Raspberry Pi OS kernels currently ship these off. When the kernel side is missing, the startup log shows 'UMP (MIDI 2.0) support: kernel=no' and everything silently falls back to MIDI 1.0 at classic resolution, with nothing to configure.",
+      "key": "6c0109aff323"
+    },
+    {
+      "id": "tracker-physical-key-note-entry",
+      "anchor": "tracker-note-entry",
+      "title": "QWERTZ Types the Same Notes",
+      "material": "Tracker note entry resolves through event.code, so the physical key position counts — QWERTY and QWERTZ behave identically. q is C, 2 is C#, w is D, 3 is D#, e is E, up to u for B. The octave of the next typed note comes from the focused cell's pitch or the sticky OCT wheel, shifted with + / − (clamped at octave 0–9).",
+      "key": "4272823bfffd"
+    },
+    {
+      "id": "self-documenting-rest-sse-api",
+      "anchor": "the-api-documents-itself-docs",
+      "title": "The Hub Ships Its Own API Manual",
+      "material": "The web UI is a thin client over a plain HTTP + Server-Sent Events API with no authentication — the network boundary is the security boundary, so a bare curl works. Rather than a hand-maintained endpoint list, the running hub serves its own reference: http://<hub>/docs as a human-readable page and http://<hub>/api/routes.json for tooling, both generated live from the running build so they always match the firmware you are talking to — every route with method, path, summary, best-effort params and a source file:line, plus the SSE event vocabulary.",
+      "key": "38421c078414"
+    }
+  ]
+}

@@ -12,6 +12,16 @@ A small framework that autonomously announces RaspiMIDIHub news to Mastodon:
   tips, each with a `?t=` link to the moment the feature is discussed. The
   posting source then picks one tip per run with machine randomness
   (`random.SystemRandom`) — the LLM only wrote the tips, it never selects.
+- **Manual topics** — one curated interesting thing from the *user manual*
+  per day, deep-linked into the HTML manual
+  (`raspimidihub.com/manual/<major>/#<anchor>`). The prepared pool is the
+  committed `manual_topics/topics.json` list (same pattern as video tips,
+  but hand-curated instead of transcript-extracted); each topic carries
+  grounded material for the LLM to write from, the heading anchor for the
+  deep link (major version derived from the Makefile's VERSION at run
+  time), and optional screenshots from the manual that are attached to the
+  post. Machine picks the next topic (`random.SystemRandom`); the cycle
+  resets when the pool is exhausted. Mastodon only, `#manual`.
 - **Discord invite** — a fixed invitation to the RaspiMIDIHub Discord
   community, re-posted every 30 days (Mastodon only, `#community`).
 
@@ -45,11 +55,12 @@ announce/
   post.py            Post dataclass (text, media, dedupe_key)
   sources/
     base.py          Source contract: find_new() / latest() / render()
-    youtube.py  github.py  features.py  video_tips.py  …
+    youtube.py  github.py  features.py  video_tips.py  manual_topics.py  …
   extract_video_tips.py  offline editor: transcripts -> video_tips/*.json
   __main__.py        CLI — run one source by hand
   dispatch.py        the "tick" — run whichever sources are due
 video_tips/          committed tip pool: one JSON file per video
+manual_topics/       committed curated topic pool (topics.json) for manual deep-links
 cache/               gitignored raw-transcript cache (re-downloadable)
 systemd/             dispatch timer + optional daily tip-extraction timer
 ```

@@ -33,6 +33,22 @@ def _env(key, default=None):
     return os.environ.get(key, default)
 
 
+# --- Manual topics (curated list of manual deep-links) ---------------------
+# Prepared pool: one committed JSON file of interesting things from the
+# manual, each with a heading anchor (deep link), grounded material and
+# optional screenshots. The source (manual_topics) only reads it — same
+# prepared-pool pattern as video_tips, but the pool is hand-curated
+# instead of transcript-extracted.
+MANUAL_TOPICS_FILE = _env(
+    'SOCIAL_MANUAL_TOPICS_FILE', str(ROOT_DIR / 'manual_topics' / 'topics.json')
+)
+# Base of the HTML manual on the web; the major version is derived from
+# the Makefile's VERSION at run time (falls back to SOCIAL_MANUAL_MAJOR).
+MANUAL_URL_BASE = _env(
+    'SOCIAL_MANUAL_URL_BASE', 'https://raspimidihub.com/manual'
+)
+MANUAL_MAJOR = _env('SOCIAL_MANUAL_MAJOR', '6')
+
 # --- Content sources ------------------------------------------------------
 GITHUB_REPO = _env('SOCIAL_GITHUB_REPO', 'wamdam/raspimidihub')
 GITHUB_BRANCH = _env('SOCIAL_GITHUB_BRANCH', 'main')
@@ -102,6 +118,7 @@ SOURCE_TARGETS = {
     'quick_tips': ['mastodon'],     # Educational content, Mastodon only
     'behind_the_code': ['mastodon'],  # Developer stories, Mastodon only
     'manual-features': ['mastodon'],  # Manual features only, Mastodon only
+    'manual_topics': ['mastodon'],    # Curated manual deep-links, Mastodon only
     'video_tips': ['mastodon'],       # Video tips & tricks, Mastodon only
     'discord_invite': ['mastodon'],   # Discord invite is pointless on Discord itself
     # 'youtube' / 'github' omitted -> all configured publishers
@@ -117,6 +134,7 @@ SOURCE_TARGETS = {
 SOURCE_TAGS = {
     'features': '#changelog',        # changelog-clustered "what changed"
     'manual-features': '#feature',   # manual feature spotlight
+    'manual_topics': '#manual',      # curated manual deep-link spotlights
     'evergreen': '#feature',
     'github': '#release',
     'youtube': '#video',
@@ -142,6 +160,7 @@ SCHEDULE = {
     'quick_tips': int(_env('SOCIAL_INTERVAL_QUICK_TIPS', 43200)),  # 12h
     'behind_the_code': int(_env('SOCIAL_INTERVAL_BEHIND_CODE', 172800)),  # 48h
     'manual-features': int(_env('SOCIAL_INTERVAL_MANUAL_FEATURES', 43200)),  # 12h - manual features only
+    'manual_topics': int(_env('SOCIAL_INTERVAL_MANUAL_TOPICS', 86400)),  # 24h - one manual deep-link a day
     'video_tips': int(_env('SOCIAL_INTERVAL_VIDEO_TIPS', 43200)),  # 12h - video tips & tricks
     'discord_invite': int(_env('SOCIAL_INTERVAL_DISCORD_INVITE', 2592000)),  # 30 days
 }
