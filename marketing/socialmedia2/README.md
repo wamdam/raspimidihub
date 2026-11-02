@@ -13,8 +13,8 @@ A small framework that autonomously announces RaspiMIDIHub news to Mastodon:
   posting source then picks one tip per run with machine randomness
   (`random.SystemRandom`) — the LLM only wrote the tips, it never selects.
 - **Manual topics** — one curated interesting thing from the *user manual*
-  per day, deep-linked into the HTML manual
-  (`raspimidihub.com/manual/<major>/#<anchor>`). The prepared pool is the
+  every 2 days (alternating with the YouTube poster), deep-linked into the
+  HTML manual (`raspimidihub.com/manual/<major>/#<anchor>`). The prepared pool is the
   committed `manual_topics/topics.json` list (same pattern as video tips,
   but hand-curated instead of transcript-extracted); each topic carries
   grounded material for the LLM to write from, the heading anchor for the

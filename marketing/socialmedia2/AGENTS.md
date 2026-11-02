@@ -636,18 +636,18 @@ SOCIAL_VIDEO_TIPS_PER_VIDEO=0               # 0 = unlimited (scales with length)
 SOCIAL_MANUAL_TOPICS_FILE=                  # default: <socialmedia2>/manual_topics/topics.json
 SOCIAL_MANUAL_URL_BASE=https://raspimidihub.com/manual
 SOCIAL_MANUAL_MAJOR=6                       # fallback only; normally derived from the Makefile's VERSION
-SOCIAL_INTERVAL_MANUAL_TOPICS=86400         # 24h — one manual deep-link a day
+SOCIAL_INTERVAL_MANUAL_TOPICS=172800        # 48h — one manual deep-link every 2 days (alternates with youtube)
 
 # Discord invite (discord_invite source)
 SOCIAL_INTERVAL_DISCORD_INVITE=2592000      # 30 days
 
 # Scheduling (optional overrides)
-SOCIAL_INTERVAL_YOUTUBE=3600
-SOCIAL_INTERVAL_GITHUB=3600
-SOCIAL_INTERVAL_FEATURES=14400
-SOCIAL_INTERVAL_EVERGREEN=14400
-SOCIAL_INTERVAL_JOKES=32400
-SOCIAL_INTERVAL_MIDI_FACTS=43200
+SOCIAL_INTERVAL_YOUTUBE=172800          # 48h — alternates with manual_topics
+SOCIAL_INTERVAL_GITHUB=43200            # 12h (event-driven)
+SOCIAL_INTERVAL_FEATURES=86400          # 24h
+SOCIAL_INTERVAL_EVERGREEN=14400         # (evergreen is not scheduled)
+SOCIAL_INTERVAL_JOKES=172800            # 48h
+SOCIAL_INTERVAL_MIDI_FACTS=43200        # 12h (disabled by default)
 
 # State and Cache
 SOCIAL_STATE_DIR=~/.raspimidihub/socialmedia2
@@ -719,19 +719,25 @@ ExecStart=<install_dir>/marketing/socialmedia2/.venv/bin/./.venv/bin/python3 -m 
 
 | Source | Schedule | Target | Content |
 |--------|----------|--------|---------|
-| jokes | 12h | Mastodon | MIDI-themed jokes (curated list of 100) |
-| midi_facts | 12h | Mastodon | "Did you know?" facts from Wikipedia/midi.guide |
-| features | 6h | Mastodon | LLM-clustered CHANGELOG topics (prevents repetition) |
-| evergreen | 4h | Mastodon | Core feature spotlights from manual |
-| youtube | 1h | Mastodon + Discord | New YouTube uploads |
-| github | 1h | Mastodon + Discord | GitHub releases |
+| jokes | 48h | Mastodon | MIDI-themed jokes (curated list of 100) |
+| midi_facts | 12h (disabled) | Mastodon | "Did you know?" facts from Wikipedia/midi.guide |
+| features | 24h | Mastodon | LLM-clustered CHANGELOG topics (prevents repetition) |
+| evergreen | (unscheduled) | Mastodon | Core feature spotlights from manual |
+| youtube | 48h | Mastodon + Discord | New YouTube uploads (event-driven); alternates with `manual_topics` (~24h phase offset) |
+| github | 12h | Mastodon + Discord | GitHub releases (event-driven) |
 | midi_history | 1 week | Mastodon | MIDI history facts |
-| quick_tips | 12h | Mastodon | Practical MIDI tips |
-| creative_uses | 24h | Mastodon | Creative application ideas |
+| quick_tips | 48h | Mastodon | Practical MIDI tips |
+| creative_uses | 48h | Mastodon | Creative application ideas |
 | behind_the_code | 48h | Mastodon | Development stories |
-| video_tips | 12h | Mastodon | Video tips & tricks (SystemRandom pick, `?t=` link, pool from `video_tips/*.json`) |
-| manual_topics | 24h | Mastodon | Curated manual deep-links (`#manual`): SystemRandom pick from `manual_topics/topics.json`, LLM writes from prepared material, deep link `raspimidihub.com/manual/<major>/#<anchor>`, manual screenshot attached when available; cycle resets like the curated lists |
+| manual-features | 24h | Mastodon | Feature spotlights from the 87-feature manual database (`#feature`) |
+| video_tips | 48h | Mastodon | Video tips & tricks (SystemRandom pick, `?t=` link, pool from `video_tips/*.json`) |
+| manual_topics | 48h | Mastodon | Curated manual deep-links (`#manual`): SystemRandom pick from `manual_topics/topics.json`, LLM writes from prepared material, deep link `raspimidihub.com/manual/<major>/#<anchor>`, manual screenshot attached when available; cycle resets like the curated lists. Alternates with `youtube` — one manual deep-link every 2 days |
 | discord_invite | 30 days | Mastodon | Fixed invite to the Discord community (`#community`); cycle resets like the curated lists |
+
+**Overall cadence target: 4–5 Mastodon posts per day.** The intervals above
+were tuned against the measured posting rate (~6–8/day before the 2026-11
+rebalance); the smart scheduler additionally caps output at one source per
+category per tick and enforces the per-category minimum gaps.
 
 ## Troubleshooting
 

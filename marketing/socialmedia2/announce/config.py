@@ -149,19 +149,22 @@ SOURCE_TAGS = {
 }
 
 # --- Schedule (seconds) for the dispatch tick -----------------------------
+# Cadence target: 4-5 Mastodon posts per day in total. youtube and
+# manual_topics alternate: each one every 48h, phases offset by ~24h so a
+# manual post and a youtube post land on different days.
 SCHEDULE = {
-    'youtube': int(_env('SOCIAL_INTERVAL_YOUTUBE', 3600)),     # 1h
-    'github': int(_env('SOCIAL_INTERVAL_GITHUB', 3600)),       # 1h
-    'features': int(_env('SOCIAL_INTERVAL_FEATURES', 21600)),  # 6h (reduced frequency)
-    'jokes': int(_env('SOCIAL_INTERVAL_JOKES', 43200)),        # 12h (reduced frequency)
-    'midi_facts': int(_env('SOCIAL_INTERVAL_MIDI_FACTS', 43200)),  # 12h
-    'creative_uses': int(_env('SOCIAL_INTERVAL_CREATIVE_USES', 86400)),  # 24h
+    'youtube': int(_env('SOCIAL_INTERVAL_YOUTUBE', 172800)),     # 48h — alternates with manual_topics (event-driven: posts only when a new video is found)
+    'github': int(_env('SOCIAL_INTERVAL_GITHUB', 43200)),        # 12h (event-driven)
+    'features': int(_env('SOCIAL_INTERVAL_FEATURES', 86400)),    # 24h
+    'jokes': int(_env('SOCIAL_INTERVAL_JOKES', 172800)),         # 48h
+    'midi_facts': int(_env('SOCIAL_INTERVAL_MIDI_FACTS', 43200)),  # 12h (disabled by default)
+    'creative_uses': int(_env('SOCIAL_INTERVAL_CREATIVE_USES', 172800)),  # 48h
     'midi_history': int(_env('SOCIAL_INTERVAL_MIDI_HISTORY', 604800)),  # 1 week
-    'quick_tips': int(_env('SOCIAL_INTERVAL_QUICK_TIPS', 43200)),  # 12h
+    'quick_tips': int(_env('SOCIAL_INTERVAL_QUICK_TIPS', 172800)),  # 48h
     'behind_the_code': int(_env('SOCIAL_INTERVAL_BEHIND_CODE', 172800)),  # 48h
-    'manual-features': int(_env('SOCIAL_INTERVAL_MANUAL_FEATURES', 43200)),  # 12h - manual features only
-    'manual_topics': int(_env('SOCIAL_INTERVAL_MANUAL_TOPICS', 86400)),  # 24h - one manual deep-link a day
-    'video_tips': int(_env('SOCIAL_INTERVAL_VIDEO_TIPS', 43200)),  # 12h - video tips & tricks
+    'manual-features': int(_env('SOCIAL_INTERVAL_MANUAL_FEATURES', 86400)),  # 24h - manual features only
+    'manual_topics': int(_env('SOCIAL_INTERVAL_MANUAL_TOPICS', 172800)),  # 48h - one manual deep-link every 2 days, alternating with youtube
+    'video_tips': int(_env('SOCIAL_INTERVAL_VIDEO_TIPS', 172800)),  # 48h - video tips & tricks
     'discord_invite': int(_env('SOCIAL_INTERVAL_DISCORD_INVITE', 2592000)),  # 30 days
 }
 
