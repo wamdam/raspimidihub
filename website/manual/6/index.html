@@ -5,7 +5,7 @@
   <meta name="generator" content="pandoc" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <meta name="author" content="RaspiMIDIHub Project" />
-  <meta name="dcterms.date" content="2026-09-20" />
+  <meta name="dcterms.date" content="2026-12-01" />
   <title>RaspiMIDIHub</title>
   <style>
     code{white-space: pre-wrap;}
@@ -96,7 +96,7 @@
 <h1 class="title">RaspiMIDIHub</h1>
 <p class="subtitle">User Manual</p>
 <p class="author">RaspiMIDIHub Project</p>
-<p class="date">2026-09-20</p>
+<p class="date">2026-12-01</p>
 </header>
 <nav id="TOC" role="doc-toc">
 <h2 id="toc-title">Contents</h2>
@@ -1804,8 +1804,13 @@ icon carries the dirty-state asterisk.</figcaption>
 </table>
 <p>A live <strong>rate meter</strong> ticks on cells with traffic. A
 pulsing play icon by a row header marks a device sending MIDI Clock —
-orange when more than one does, a typical misconfiguration. The diagonal
-(self-connection) is blocked.</p>
+orange when more than one does, a typical misconfiguration. A port
+cannot be routed to itself — the cell where its own row meets its own
+column stays empty (the one true feedback loop). Multi-port devices are
+the exception to “a device never talks to itself”: a CME U6MIDI Pro or
+MIDIFACE 8x8 is one ALSA client with several ports, and their ports
+route to each other (DIN IN 1 → DIN OUT 2), so cross-port cells on the
+same device are live.</p>
 <p>Long header names middle-truncate
 (<code>Velocity Equalizer 1 → Velo…ar 1</code>); the full name shows
 atop the header menu. Header tint: teal plugins, blue Bluetooth, violet
@@ -8133,10 +8138,15 @@ still needs channel 3 enabled in the source filter.</p>
 them.</p>
 <h2 id="loop-prevention">Loop prevention</h2>
 <ul>
-<li>The diagonal (a device’s own row meeting its own column) is always
-blocked.</li>
-<li>Multi-hop loops (A → B → C → A) are detected at routing time; the
-loop-closing connection is rejected.</li>
+<li>A port cannot be routed to itself: for a bidirectional port, the
+cell where its own row meets its own column is blocked — that is the one
+route ALSA would bounce straight back.</li>
+<li>Multi-port devices are routed port-to-port, not blocked device-wide:
+one DIN interface (CME U6MIDI Pro, MIDIFACE 8x8) is a single ALSA client
+with several ports, so DIN IN 1 → DIN OUT 2 is a legitimate cross-port
+route.</li>
+<li>Longer chains (A → B → C → A) are not checked: the hub blocks only
+direct port-to-itself routes.</li>
 </ul>
 <h2 id="midi-learn-2">MIDI Learn</h2>
 <table>

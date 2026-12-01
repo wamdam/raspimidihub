@@ -115,7 +115,12 @@ def register_connections(ctx: ApiContext) -> None:
             if key not in data or not isinstance(data[key], int):
                 return Response.error(f"Missing or invalid field: {key}")
 
-        if data["src_client"] == data["dst_client"]:
+        # A port may not be routed to ITSELF (same client + same port —
+        # the one true feedback loop). Multi-port devices share one
+        # ALSA client across all their ports (CME U6MIDI Pro, MIDIFACE
+        # 8x8), so cross-port routes on the same device are allowed.
+        if data["src_client"] == data["dst_client"] \
+                and data["src_port"] == data["dst_port"]:
             return Response.error("Self-connections not allowed")
 
         conn = Connection(

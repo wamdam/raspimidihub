@@ -533,7 +533,10 @@ export function createRackEngine() {
         const src = engine.ctx.portMap[outKey + ':out'] || engine.ctx.portMap[outKey];
         const dst = engine.ctx.portMap[inKey + ':in'] || engine.ctx.portMap[inKey];
         if (!src || !dst) return;
-        if (src.client_id != null && src.client_id === dst.client_id) return;  // same device
+        // Same PORT to itself is the one true feedback loop; ports of
+        // the same multi-port device may patch to each other.
+        if (src.client_id != null && src.client_id === dst.client_id
+            && src.port_id === dst.port_id) return;
         engine.ctx.onToggle(src, dst, true);
     }
     // outKey/inKey here are full data-jack strings; normalise to the
@@ -546,7 +549,8 @@ export function createRackEngine() {
     function finishPatchFull(outFull, inFull) {
         const src = engine.ctx.portMap[outFull], dst = engine.ctx.portMap[inFull];
         if (!src || !dst) return;
-        if (src.client_id != null && src.client_id === dst.client_id) return;
+        if (src.client_id != null && src.client_id === dst.client_id
+            && src.port_id === dst.port_id) return;
         engine.ctx.onToggle(src, dst, true);
     }
 

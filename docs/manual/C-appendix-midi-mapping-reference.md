@@ -74,10 +74,15 @@ Changes apply instantly; **Save Config** persists them.
 
 ## Loop prevention
 
-- The diagonal (a device's own row meeting its own column) is always
-  blocked.
-- Multi-hop loops (A → B → C → A) are detected at routing time; the
-  loop-closing connection is rejected.
+- A port cannot be routed to itself: for a bidirectional port, the
+  cell where its own row meets its own column is blocked — that is the
+  one route ALSA would bounce straight back.
+- Multi-port devices are routed port-to-port, not blocked
+  device-wide: one DIN interface (CME U6MIDI Pro, MIDIFACE 8x8) is a
+  single ALSA client with several ports, so DIN IN 1 → DIN OUT 2 is a
+  legitimate cross-port route.
+- Longer chains (A → B → C → A) are not checked: the hub blocks only
+  direct port-to-itself routes.
 
 ## MIDI Learn
 

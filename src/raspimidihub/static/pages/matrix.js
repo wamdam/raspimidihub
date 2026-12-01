@@ -175,7 +175,11 @@ export function ConnectionMatrix({ devices, connections, showToast, clockSources
         }
         return null;
     };
-    const isSelf = (inp, out) => inp.client_id && inp.client_id === out.client_id;
+    // A port routed to ITSELF (same client + same port) is the one true
+    // feedback loop; multi-port devices (CME U6MIDI Pro, MIDIFACE 8x8:
+    // one ALSA client, several ports) may route between their ports.
+    const isSelf = (inp, out) => inp.client_id
+        && inp.client_id === out.client_id && inp.port_id === out.port_id;
     const isOffline = (inp, out) => !inp.online || !out.online;
 
     // label(): short text shown in matrix row/column headers.

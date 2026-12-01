@@ -25,8 +25,13 @@ Cell states:
 
 A live **rate meter** ticks on cells with traffic. A pulsing play
 icon by a row header marks a device sending MIDI Clock — orange when
-more than one does, a typical misconfiguration. The diagonal
-(self-connection) is blocked.
+more than one does, a typical misconfiguration. A port cannot be
+routed to itself — the cell where its own row meets its own column
+stays empty (the one true feedback loop). Multi-port devices are the
+exception to "a device never talks to itself": a CME U6MIDI Pro or
+MIDIFACE 8x8 is one ALSA client with several ports, and their ports
+route to each other (DIN IN 1 → DIN OUT 2), so cross-port cells on
+the same device are live.
 
 Long header names middle-truncate
 (`Velocity Equalizer 1 → Velo…ar 1`); the full name shows atop the

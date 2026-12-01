@@ -401,7 +401,9 @@ class MidiEngine:
         return refs
 
     def connect_all(self) -> set[Connection]:
-        """Connect every input port to every output port on other devices."""
+        """Connect every input port to every output port, except a port
+        routed to itself (the one true feedback loop). Cross-port routes
+        on the same multi-port device are included."""
         if not self._seq:
             return set()
 
@@ -410,11 +412,16 @@ class MidiEngine:
 
         for src_dev in devices:
             for dst_dev in devices:
-                if src_dev.client_id == dst_dev.client_id:
-                    continue  # FR-1.3: skip self-connections
-
                 for src_port in src_dev.input_ports:  # input = produces MIDI
                     for dst_port in dst_dev.output_ports:  # output = consumes MIDI
+                        # FR-1.3: skip a port routed to itself — the one
+                        # true feedback loop. Multi-port devices share one
+                        # ALSA client across all their ports, so cross-port
+                        # routes on the same device (DIN IN 1 → DIN OUT 2)
+                        # are legitimate and get connected like any other.
+                        if src_dev.client_id == dst_dev.client_id \
+                                and src_port.port_id == dst_port.port_id:
+                            continue
                         conn = Connection(
                             src_client=src_dev.client_id,
                             src_port=src_port.port_id,
@@ -830,8 +837,6 @@ class MidiEngine:
         if config.default_routing == "all":
             for src_dev in self._devices:
                 for dst_dev in self._devices:
-                    if src_dev.client_id == dst_dev.client_id:
-                        continue
                     src_info = registry.get_by_client(src_dev.client_id)
                     dst_info = registry.get_by_client(dst_dev.client_id)
                     if src_info and src_info.is_plugin:
@@ -840,6 +845,14 @@ class MidiEngine:
                         continue
                     for src_port_obj in src_dev.input_ports:
                         for dst_port_obj in dst_dev.output_ports:
+                            # Same port to itself: skip (feedback loop).
+                            # Same device, different ports: fine —
+                            # multi-port DIN interfaces share one ALSA
+                            # client, and DIN IN 1 → DIN OUT 2 is a
+                            # legitimate route.
+                            if src_dev.client_id == dst_dev.client_id \
+                                    and src_port_obj.port_id == dst_port_obj.port_id:
+                                continue
                             if src_info and dst_info:
                                 key = (src_info.stable_id, src_port_obj.port_id,
                                        dst_info.stable_id, dst_port_obj.port_id)
