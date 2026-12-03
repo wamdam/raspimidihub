@@ -167,23 +167,42 @@ GITHUB_RELEASES_URL = (
 GITHUB_RELEASES_TIMEOUT_SEC = 10.0
 
 
+# major[.minor[.patch]] optionally followed by a pre-release tag. The
+# tag glues onto the patch number (PEP 440 style: 3.0.0a2, 6.0.1b1 —
+# the current tag convention) or is hyphen-separated (2.0.0-alpha2 —
+# early history); the tag itself is letters + an optional number
+# (a1, b2, rc3).
+_VERSION_RE = re.compile(
+    r"^(?P<major>\d+)"
+    r"(?:\.(?P<minor>\d+))?"
+    r"(?:\.(?P<patch>\d+))?"
+    r"(?:[-.]?(?P<pre>[a-z]+)(?P<pre_num>\d*))?"
+    r"$"
+)
+
+
 def parse_version(s: str) -> tuple:
     """Sortable tuple from a version string. '2.0.10' < '2.0.11' < '3.0.0';
-    pre-release tags ('2.0.0-alpha1') sort below the same plain version
-    (so a '-alpha1' tag is correctly older than its release counterpart)."""
-    s = s.lstrip("v")
-    parts = s.replace("-", ".").split(".")
-    nums: list[int] = []
-    pre = ""
-    for p in parts:
-        try:
-            nums.append(int(p))
-        except ValueError:
-            pre = p
-            break
-    while len(nums) < 3:
-        nums.append(0)
-    return tuple(nums) + (pre or "~",)  # '~' sorts after alpha/beta
+    pre-release tags ('3.0.0a2', '2.0.0-alpha2') sort below the same plain
+    version (so a tag is correctly older than its release counterpart),
+    below each other in alpha < beta < rc order, and the tag's number
+    compares numerically ('a2' < 'a10'). Both spellings of a stage are
+    equivalent (2.0.0-alpha1 == 2.0.0a1). The tag belongs to the patch
+    number it glues onto — '6.0.1b1' is a pre-release of 6.0.1, so it
+    sorts ABOVE 6.0.0, not below it."""
+    m = _VERSION_RE.match(s.strip().lstrip("v"))
+    if m is None:
+        # Unknown shape: sort below everything known rather than crash
+        # the comparison (every result is a same-shape 5-tuple).
+        return (0, 0, 0, "~", 0)
+    nums = (int(m["major"]), int(m["minor"] or 0), int(m["patch"] or 0))
+    if m["pre"] is not None:
+        # PEP 440 stage labels: alpha/beta/rc are the same stages as
+        # their short forms, so both spellings of one version order
+        # identically (2.0.0-alpha1 == 2.0.0a1).
+        pre = {"alpha": "a", "beta": "b", "rc": "c"}.get(m["pre"], m["pre"])
+        return nums + (pre, int(m["pre_num"] or 0))
+    return nums + ("~", 0)  # '~' sorts after every alpha/beta/rc tag
 
 
 def fetch_github_releases() -> list[dict[str, Any]]:
@@ -273,8 +292,10 @@ def _rw_rootfs():
 # the suffix form (3.0.0a, 3.0.0b2) or the hyphen-separated form
 # (5.0.0-alpha1, 5.0.0-rc2) — so prereleases land in the stored list and
 # get parsed by parse_version (which sorts them below the matching plain
-# version). The deb *filename* uses the hyphen form to match the git tag;
-# only the deb's internal Version field uses a tilde (for dpkg/apt).
+# version). Current releases use the suffix form for both the git tag
+# (v6.0.1b1) and the deb filename (raspimidihub_6.0.1b1-1_all.deb);
+# only the deb's internal Version field uses a tilde (6.0.1~b1) so
+# dpkg/apt sorts the pre-release below the final release.
 _DEB_NAME_RE = re.compile(
     r"^raspimidihub_(?P<ver>[0-9]+\.[0-9]+\.[0-9]+(?:-?[a-z]+[0-9]*)?)"
     r"-(?P<rev>\d+)_all\.deb$"

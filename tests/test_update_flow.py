@@ -46,6 +46,34 @@ class TestParseVersion:
         # '2' should equal '2.0.0' — patch versions default to 0.
         assert uf.parse_version("2") == uf.parse_version("2.0.0")
 
+    def test_suffix_prerelease_attaches_to_its_patch(self):
+        # Regression: '6.0.1b1' used to parse as (6, 0, 0, '1b1') — the
+        # glued 'b1' swallowed the patch number, so 6.0.1b1 sorted BELOW
+        # 6.0.0 in the Settings → Update list and would never have been
+        # offered as an update to a 6.0.0 install.
+        assert uf.parse_version("6.0.1b1") > uf.parse_version("6.0.0")
+        assert uf.parse_version("6.0.1b1") < uf.parse_version("6.0.2")
+        assert uf.parse_version("6.0.1b1") > uf.parse_version("6.0.1a9")
+
+    def test_prerelease_numbers_compare_numerically(self):
+        # String compare would put 'a10' < 'a2' — the 10th alpha is
+        # newer than the 2nd.
+        assert uf.parse_version("5.0.0a2") < uf.parse_version("5.0.0a10")
+        assert uf.parse_version("1.0.0rc2") < uf.parse_version("1.0.0rc10")
+
+    def test_alpha_beta_rc_order(self):
+        assert (uf.parse_version("3.0.0a2") < uf.parse_version("3.0.0b1")
+                < uf.parse_version("3.0.0rc1") < uf.parse_version("3.0.0"))
+
+    def test_suffix_and_hyphen_forms_agree(self):
+        assert uf.parse_version("5.0.0b1") == uf.parse_version("5.0.0-b1")
+        assert uf.parse_version("2.0.0-alpha1") == uf.parse_version("2.0.0a1")
+
+    def test_unparseable_sorts_low_without_crashing(self):
+        # Both directions must compare cleanly (same tuple shape).
+        assert uf.parse_version("??") < uf.parse_version("1.0.0")
+        assert uf.parse_version("1.0.0") > uf.parse_version("??")
+
 
 # ---------------------------------------------------------------------------
 # Storage
@@ -94,6 +122,17 @@ class TestListStoredVersions:
         monkeypatch.setattr(uf, "UPDATES_DIR", d)
         result = uf.list_stored_versions()
         assert [r["version"] for r in result] == ["2.0.0", "1.5.0", "1.0.0"]
+
+    def test_suffix_prerelease_orders_newest_first(self, tmp_path,
+                                                   monkeypatch):
+        # Regression for the Settings page showing 6.0.0 above 6.0.1b1:
+        # the glued pre-release tag used to drop the patch number, so
+        # 6.0.1b1 parsed as a (non-existent) pre-release of 6.0.0.
+        d = _seed_storage(tmp_path, ["6.0.0a8", "6.0.0", "6.0.1b1"])
+        monkeypatch.setattr(uf, "UPDATES_DIR", d)
+        result = uf.list_stored_versions()
+        assert [r["version"] for r in result] == ["6.0.1b1", "6.0.0",
+                                                  "6.0.0a8"]
 
     def test_includes_changelog_text(self, tmp_path, monkeypatch):
         d = _seed_storage(tmp_path, ["1.0.0"])
