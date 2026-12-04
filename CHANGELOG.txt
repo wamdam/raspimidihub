@@ -4,14 +4,13 @@ User-visible changes. Short tagged one-liners, no code or commit
 hashes. Tags: Added, Improved, Fix, Changed, Removed.
 
 
-2026-12-03 — Version 6.0.1b2
+2026-12-04 — Version 6.0.1
 
-- Fix: **Update page ordered pre-releases below the version they belong to.** A glued pre-release tag (6.0.1b1) swallowed its patch number when parsed, so 6.0.1b1 sorted *below* 6.0.0 in Settings → Update ("Downloaded versions") and would never have been offered as an update to a 6.0.0 install. Pre-release tags now attach to the patch number they belong to (6.0.1b1 > 6.0.0), and pre-release numbers compare numerically (a2 < a10).
-
-
-2026-12-01 — Version 6.0.1b1
+The first stable since 6.0.0, collecting the beta cycle
+(6.0.1b1–b2).
 
 - Fix: **multi-port devices can be routed port-to-port.** Loop prevention keyed on the ALSA client id, but one DIN interface (CME U6MIDI Pro, MIDIFACE 8x8) presents all its ports as a single client — so the hub blocked *every* connection within the device (U6MIDI p1 → p2, MIDIFACE port 1 → port 2), and the connect-all default skipped the whole device. Only a port routed to itself is a true feedback loop; cross-port cells on the same device are live again (matrix, rack jacks, connect-all and the connection API all agree).
+- Fix: **Update page ordered pre-releases below the version they belong to.** A glued pre-release tag (6.0.1b1) swallowed its patch number when parsed, so 6.0.1b1 sorted *below* 6.0.0 in Settings → Update ("Downloaded versions") and would never have been offered as an update to a 6.0.0 install. Pre-release tags now attach to the patch number they belong to (6.0.1b1 > 6.0.0), and pre-release numbers compare numerically (a2 < a10).
 
 
 2026-09-20 — Version 6.0.0
