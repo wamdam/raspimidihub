@@ -659,8 +659,8 @@ def build_publishers() -> list:
 ```bash
 # LLM Configuration
 SOCIAL_LLM_ENABLED=1              # Enable LLM (0 = use templates only)
-SOCIAL_LLM_BASE_URL=http://spark:8000/v1
-SOCIAL_LLM_MODEL=qwen/qwen3.5-122b
+SOCIAL_LLM_BASE_URL=https://llm.poplr.de/v1
+SOCIAL_LLM_MODEL=qwen3.8-27b
 SOCIAL_LLM_API_KEY=
 
 # Publisher Configuration

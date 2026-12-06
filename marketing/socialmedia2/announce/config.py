@@ -1,9 +1,9 @@
 """Central configuration: .env loading, paths, schedule, source constants.
 
 Everything tunable lives here and is overridable via environment / .env, so the
-same code runs unchanged locally (LLM on `spark`, content from the working
-copy) and on the website server later (LLM endpoint swapped, content from
-GitHub raw).
+same code runs unchanged locally (LLM endpoint from .env, content from the
+working copy) and on the website server later (LLM endpoint swapped, content
+from GitHub raw).
 """
 import os
 from pathlib import Path
@@ -79,10 +79,10 @@ VIDEO_TIPS_PER_VIDEO = int(_env('SOCIAL_VIDEO_TIPS_PER_VIDEO', '0'))
 CONTENT_BASE = _env('SOCIAL_CONTENT_BASE')
 GITHUB_RAW = f'https://raw.githubusercontent.com/{GITHUB_REPO}/{GITHUB_BRANCH}'
 
-# --- LLM (OpenAI-compatible; local vLLM on `spark` by default) ------------
+# --- LLM (OpenAI-compatible; vLLM at llm.poplr.de by default) -------------
 LLM_ENABLED = _env('SOCIAL_LLM_ENABLED', '1') not in ('0', 'false', 'no', '')
-LLM_BASE_URL = _env('SOCIAL_LLM_BASE_URL', 'http://spark:8000/v1').rstrip('/')
-LLM_MODEL = _env('SOCIAL_LLM_MODEL', 'qwen/qwen3.5-122b')
+LLM_BASE_URL = _env('SOCIAL_LLM_BASE_URL', 'https://llm.poplr.de/v1').rstrip('/')
+LLM_MODEL = _env('SOCIAL_LLM_MODEL', 'qwen3.8-27b')
 LLM_API_KEY = _env('SOCIAL_LLM_API_KEY', '')
 
 # --- Publishers -----------------------------------------------------------
