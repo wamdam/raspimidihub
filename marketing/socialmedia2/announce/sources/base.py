@@ -25,3 +25,9 @@ class Source(ABC):
     @abstractmethod
     def render(self, item, llm) -> Post:
         """Turn one item into a publishable Post."""
+
+    def pool_items(self) -> list | None:
+        """This source's full curated pool, for commit-time fact linting
+        (``announce.content_lint``). Return None if the source has no
+        static pool (event-driven sources like youtube or github)."""
+        return None

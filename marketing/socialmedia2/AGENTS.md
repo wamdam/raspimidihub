@@ -178,6 +178,51 @@ appear hours after upload) are logged and skipped; the next extraction run
 retries them. Existing tip files are never touched by later runs
 (`--force` regenerates a video's file).
 
+### Fact-Lint: no ungrounded claims (the "mobile app" incident)
+
+**Content must be true, and the pipeline enforces that deterministically.**
+
+The `behind_the_code` pool once shipped a story claiming we "developed a
+mobile app because the web interface was bad" — there is no app; the
+product is a web app (touch-first web UI, PWA "Add to Home Screen" only).
+The pool had been bulk-written as generic dev stories with **no
+grounding** — the `year` fields even predated the project's first release
+(v1.0.0, 2026-04-05) — and nothing in the pipeline checked facts. The
+system has strong *repetition* defence (hash the source, topic tracker,
+category gaps) and previously no *accuracy* defence at all.
+
+Now:
+
+- **Every product-history story carries a grounding citation** —
+  `"source": "<path from repo root> § <section label>"` — pointing at the
+  document (repo `AGENTS.md` design-decision sections, `CHANGELOG.txt`,
+  `docs/manual/…`) the story is grounded in. No citation, no story.
+- **`announce/content_lint.py`** is a deterministic (no-LLM) fact-lint:
+  - `check_text(post.text)` runs in `run_source` for **every source, on
+    every candidate post, before publishing** (dispatch tick and manual
+    runs alike): known-false claims (e.g. any native mobile/desktop app)
+    fail the post — it is logged, not posted, and marked announced so the
+    source advances instead of failing the same item every tick. It is
+    pure in-memory (no repo access), so it also works on the deployed
+    machine.
+  - `check_item(source, item)` runs at **commit time** on the pool
+    itself: the citation must resolve (file exists, section label
+    present) and the story `year` must be post first-release.
+- **Commit-time checks (run before committing any pool change):**
+
+  ```bash
+  cd marketing/socialmedia2
+  ./.venv/bin/python3 -m announce.content_lint      # pools + citations
+  ./.venv/bin/python3 tests/test_content_lint.py    # or via pytest
+  ```
+
+**Discipline:** when a source tells *narrative* about the product's
+development, every story must be true to a document in the repo — the
+repo `AGENTS.md` design-decision sections and the CHANGELOG are rich
+sources of true material. When a false claim ships, add one small named
+rule to `content_lint.py` plus a test — do not grow the lint into a
+general content critic.
+
 ## Target Audience
 
 **Hardware enthusiasts, not DAW/software users.**
@@ -214,6 +259,7 @@ The system autonomously posts to Mastodon and Discord using a modular, source-ba
 ```
 announce/
 ├── config.py           # .env loading, schedules, publisher routing
+├── content_lint.py     # Deterministic fact-lint (tick: post text; commit: pools + citations)
 ├── state.py            # JSON store: announced keys, last-run timestamps
 ├── llm.py              # LLMClient - OpenAI-compatible API wrapper
 ├── mastodon_client.py  # Mastodon publisher + fetch
@@ -728,7 +774,7 @@ ExecStart=<install_dir>/marketing/socialmedia2/.venv/bin/./.venv/bin/python3 -m 
 | midi_history | 1 week | Mastodon | MIDI history facts |
 | quick_tips | 48h | Mastodon | Practical MIDI tips |
 | creative_uses | 48h | Mastodon | Creative application ideas |
-| behind_the_code | 48h | Mastodon | Development stories |
+| behind_the_code | 48h | Mastodon | Development stories — grounded in documented decisions (repo AGENTS.md / CHANGELOG); every story carries a source citation verified by `content_lint` |
 | manual-features | 24h | Mastodon | Feature spotlights from the 87-feature manual database (`#feature`) |
 | video_tips | 48h | Mastodon | Video tips & tricks (SystemRandom pick, `?t=` link, pool from `video_tips/*.json`) |
 | manual_topics | 48h | Mastodon | Curated manual deep-links (`#manual`): SystemRandom pick from `manual_topics/topics.json`, LLM writes from prepared material, deep link `raspimidihub.com/manual/<major>/#<anchor>`, manual screenshot attached when available; cycle resets like the curated lists. Alternates with `youtube` — one manual deep-link every 2 days |

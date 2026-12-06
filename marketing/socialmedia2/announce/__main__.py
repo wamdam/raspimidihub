@@ -14,6 +14,7 @@ import argparse
 import sys
 
 from . import config, content
+from .content_lint import check_text as lint_post_text
 from .discord_client import DiscordPoster
 from .llm import LLMClient
 from .mastodon_client import MastodonPoster
@@ -87,6 +88,20 @@ def run_source(name, *, do_post, force, state, llm, publishers,
         tag = config.SOURCE_TAGS.get(name)
         if tag and tag not in post.text:
             post.text = f"{post.text}\n\n{tag}"
+
+        # Fact-lint (announce/content_lint.py): the post must not contradict
+        # documented product facts. A failing post is logged and NOT
+        # published; on a real run it is also marked announced so the source
+        # advances to the next item instead of failing the same one every
+        # tick. The pool itself is linted at commit time
+        # (python -m announce.content_lint).
+        violations = lint_post_text(post.text)
+        if violations:
+            print(f"⛔ [{name}] fact-lint: {'; '.join(violations)} — not posting.")
+            if do_post and not force:
+                state.mark(name, post.dedupe_key)
+            rc = 1
+            continue
 
         # Cross-cluster anti-repetition. Even with source-based dedup keys, the
         # LLM can re-cluster the same subject (e.g. link-local) under a fresh
