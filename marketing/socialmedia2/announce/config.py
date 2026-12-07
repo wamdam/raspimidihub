@@ -82,7 +82,7 @@ GITHUB_RAW = f'https://raw.githubusercontent.com/{GITHUB_REPO}/{GITHUB_BRANCH}'
 # --- LLM (OpenAI-compatible; vLLM at llm.poplr.de by default) -------------
 LLM_ENABLED = _env('SOCIAL_LLM_ENABLED', '1') not in ('0', 'false', 'no', '')
 LLM_BASE_URL = _env('SOCIAL_LLM_BASE_URL', 'https://llm.poplr.de/v1').rstrip('/')
-LLM_MODEL = _env('SOCIAL_LLM_MODEL', 'qwen3.8-27b')
+LLM_MODEL = _env('SOCIAL_LLM_MODEL', 'qwen4-35b-a3b')
 LLM_API_KEY = _env('SOCIAL_LLM_API_KEY', '')
 
 # --- Publishers -----------------------------------------------------------

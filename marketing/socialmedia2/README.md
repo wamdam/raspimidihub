@@ -155,7 +155,7 @@ server stays current with every `git push` — no redeploy to update its
 knowledge. Two things to set in the server's `.env`:
 
 - **`SOCIAL_LLM_BASE_URL` + `SOCIAL_LLM_API_KEY`** — the default
-  `https://llm.poplr.de/v1` (model `qwen3.8-27b`) is a public HTTPS endpoint,
+  `https://llm.poplr.de/v1` (model `qwen4-35b-a3b`) is a public HTTPS endpoint,
   reachable from the server; just copy the API key into the server's `.env`.
   Point it at another OpenAI-compatible endpoint if needed, or set
   `SOCIAL_LLM_ENABLED=0` to fall back to templates.

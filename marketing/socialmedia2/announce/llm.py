@@ -1,6 +1,6 @@
 """LLM client — one place that talks to the OpenAI-compatible endpoint.
 
-Defaults to the vLLM server at ``llm.poplr.de`` (``qwen3.8-27b``). The model
+Defaults to the vLLM server at ``llm.poplr.de`` (``qwen4-35b-a3b``). The model
 is a Qwen reasoning model: without ``enable_thinking=false`` it spends the
 entire token budget "thinking" and returns empty content, so we disable it.
 Any failure returns None so callers fall back to a template.
