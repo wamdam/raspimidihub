@@ -12,7 +12,7 @@ import subprocess
 
 log = logging.getLogger(__name__)
 
-# BLE-MIDI GATT service UUID (Apple BLE-MIDI / RFC 8160)
+# BLE-MIDI GATT service UUID (Apple BLE-MIDI)
 MIDI_SERVICE_UUID = "03b80e5a-ede8-4b33-a751-6ce34ec4c700"
 
 

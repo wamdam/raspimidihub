@@ -47,7 +47,8 @@ from collections import deque
 
 log = logging.getLogger(__name__)
 
-# BLE-MIDI GATT UUIDs (RFC 8160 / Apple BLE-MIDI spec)
+# BLE-MIDI GATT UUIDs (Apple BLE-MIDI — the format is a de facto
+# industry standard, not an IETF spec; there is no RFC for it)
 MIDI_SERVICE_UUID = "03b80e5a-ede8-4b33-a751-6ce34ec4c700"
 MIDI_CHAR_UUID = "7772e5db-3868-4112-a1a9-f2669d106bf3"
 
@@ -67,11 +68,16 @@ _STATUS_DATA_LEN = {
     0xE0: 2,                                # 2 data bytes
 }
 
+# Events drained from the IN port per read-loop pass. Bounds the burst
+# of GATT writes one pass can trigger; anything left queued stays in
+# ALSA and is picked up by the next (immediately readable) pass.
+_DRAIN_MAX_EVENTS = 128
+
 
 def parse_ble_midi(data: bytes | bytearray) -> list[tuple[int, list[int]]]:
     """Parse a BLE-MIDI packet into a list of (timestamp_ms, midi_bytes).
 
-    BLE-MIDI packet format (RFC 8160):
+    BLE-MIDI packet format (Apple BLE-MIDI, de facto standard):
     - Byte 0: header (bit 7 set, bits 6-0 = upper 6 bits of timestamp)
     - Byte 1+: alternating timestamp-low bytes (bit 7 set) and MIDI data bytes
     - Timestamp byte: bit 7 set, bits 6-0 = lower 7 bits of timestamp
@@ -192,6 +198,64 @@ def encode_ble_midi(midi_bytes: list[int], timestamp_ms: int = 0) -> bytes:
     return bytes([header, ts_byte] + midi_bytes)
 
 
+def encode_ble_midi_batch(
+    items: list[tuple[int, list[int]]],
+    max_payload: int | None = None,
+) -> list[bytes]:
+    """Pack several (timestamp_ms, midi_bytes) messages into packets.
+
+    The BLE-MIDI packet format (Apple's, de facto standard) lets ONE
+    packet carry any number of messages:
+    the header byte holds the upper 6 bits of the timestamp, each
+    message a timestamp-low byte followed by its MIDI bytes. All
+    messages in a packet therefore share the same 128 ms timestamp
+    window (bits 12..7 of the header).
+
+    This is how back-to-back events are delivered atomically: e.g. a
+    Bank Select (CC32) + Program Change pair that a source emits in
+    the same instant rides in ONE packet / ONE GATT write instead of
+    two single-message writes in rapid succession, which peripherals
+    can drop (issue #7 — Zoom BTA-1 lost the PC after a CC32).
+
+    A new packet is started when the next message falls in a
+    different 128 ms window, or when `max_payload` (the ATT payload
+    budget, typically MTU-3 bytes) would be exceeded. The first
+    message of a packet is always included even if it alone exceeds
+    `max_payload` (never drop or loop; in practice messages are <=5
+    bytes and max_payload >= 20).
+
+    Args:
+        items: [(timestamp_ms, midi_bytes), ...] in emission order.
+            Timestamps are non-negative ms deltas (mod 2^13 as the
+            wire format requires).
+        max_payload: max bytes per packet, or None for no limit.
+
+    Returns list of BLE-MIDI packet bytes (possibly empty for no
+    items).
+    """
+    packets: list[bytes] = []
+    i = 0
+    n = len(items)
+    while i < n:
+        ts0 = items[i][0] & 0x1FFF
+        window = ts0 >> 7  # 6 bits — always fits the header field
+        body = bytearray()
+        body.append(0x80 | (ts0 & 0x7F))
+        body += bytes(items[i][1])
+        i += 1
+        while i < n:
+            ts = items[i][0] & 0x1FFF
+            if (ts >> 7) != window:
+                break  # different 128 ms window -> new packet
+            msg = bytes([0x80 | (ts & 0x7F)]) + bytes(items[i][1])
+            if max_payload is not None and len(body) + len(msg) > max_payload:
+                break  # packet full -> new packet
+            body += msg
+            i += 1
+        packets.append(bytes([0x80 | window]) + bytes(body))
+    return packets
+
+
 class _BleDevice:
     """Bridge for a single BLE-MIDI device."""
 
@@ -216,6 +280,10 @@ class _BleDevice:
         # Latency tracking
         self._latencies: deque = deque(maxlen=100)
         self._last_latency_ms: float = 0
+        # ATT payload budget for one GATT write (MTU-3), read from
+        # BlueZ at connect; defaults to the ATT minimum (23 -> 20
+        # payload bytes), which is always safe.
+        self._max_write_bytes: int = 20
 
     @property
     def latency_ms(self) -> float:
@@ -393,6 +461,22 @@ class _BleDevice:
             "org.bluez.GattCharacteristic1")
         self._char_props = char_obj.get_interface(
             "org.freedesktop.DBus.Properties")
+
+        # Negotiated ATT MTU for this link — bounds how many messages
+        # fit in one BLE-MIDI packet / GATT write. Best effort: older
+        # BlueZ doesn't expose the property; fall back to the ATT
+        # minimum (23 -> 20 payload bytes), which is always safe.
+        try:
+            mtu = await asyncio.wait_for(
+                self._char_props.call_get(
+                    "org.bluez.GattCharacteristic1", "MTU"),
+                timeout=2.0)
+            v = mtu.value if hasattr(mtu, "value") else mtu
+            if isinstance(v, int) and v >= 23:
+                self._max_write_bytes = v - 3
+        except Exception as e:
+            log.debug("Could not read ATT MTU for %s (%s) — assuming 23",
+                      self.address, e)
 
         # Listen for Value changes BEFORE StartNotify so we don't race
         # the first notification.
@@ -599,8 +683,46 @@ class _BleDevice:
         self._last_latency_ms = (time.monotonic() - arrival) * 1000
         self._latencies.append(self._last_latency_ms)
 
+    def _drain_in_port(self) -> list[tuple[int, list[int]]]:
+        """Drain every pending event on the IN port in one pass.
+
+        Returns [(timestamp_ms, midi_bytes), ...] in arrival order.
+        Timestamps are ms deltas from the first event of the pass, so
+        a burst that arrived back-to-back shares one 128 ms timestamp
+        window and packs into a single BLE-MIDI packet (see
+        encode_ble_midi_batch / issue #7). Capped at
+        _DRAIN_MAX_EVENTS; the remainder stays queued in ALSA and is
+        picked up by the next pass.
+        """
+        out: list[tuple[int, list[int]]] = []
+        t0: float | None = None
+        while len(out) < _DRAIN_MAX_EVENTS:
+            ev = self._alsa.read_event()
+            if ev is None:
+                break
+            # Only forward events arriving on our IN port
+            if ev.dest.port != self._in_port:
+                continue
+            midi_bytes = self._event_to_midi(ev)
+            if not midi_bytes:
+                continue
+            now = time.monotonic()
+            if t0 is None:
+                t0 = now
+            out.append((int((now - t0) * 1000), midi_bytes))
+        return out
+
     async def _alsa_read_loop(self):
-        """Poll ALSA IN port and forward events to BLE device."""
+        """Poll ALSA IN port and forward events to BLE device.
+
+        Events are drained per pass and packed into BLE-MIDI packets:
+        messages that arrive back-to-back — e.g. a Bank Select (CC32)
+        immediately followed by a Program Change — ride in ONE packet
+        / ONE GATT write. The old one-write-per-event path let two
+        single-message writes land in rapid succession, which the
+        Zoom BTA-1 dropped (issue #7: the PC after a CC32 was lost);
+        a single multi-message packet is delivered atomically.
+        """
         import select
 
         while self._running and self._alsa:
@@ -616,21 +738,16 @@ class _BleDevice:
                 if not ready[0]:
                     continue
 
-                ev = self._alsa.read_event()
-                if ev is None:
+                batch = self._drain_in_port()
+                if not batch:
                     continue
 
-                # Only forward events arriving on our IN port
-                if ev.dest.port != self._in_port:
-                    continue
-
-                midi_bytes = self._event_to_midi(ev)
-                if midi_bytes:
-                    packet = encode_ble_midi(midi_bytes)
+                for packet in encode_ble_midi_batch(
+                        batch, max_payload=self._max_write_bytes):
                     try:
                         # dbus-next maps GATT 'ay' to Python bytes;
-                        # passing a list raises TypeError. encode_ble_midi
-                        # already returns bytes — pass as-is.
+                        # passing a list raises TypeError. The encoders
+                        # return bytes — pass as-is.
                         await self._char_iface.call_write_value(packet, {})
                     except Exception as e:
                         log.warning("BLE write failed: %s", e)
