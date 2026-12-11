@@ -11,6 +11,17 @@ and output ports: route, filter, map, and save it like USB hardware.
 Behaviour lives in the plugin's configuration panel, routing in the
 matrix.
 
+## Polyphonic Aftertouch
+
+Polyphonic aftertouch -- MIDI 1.0 status `0xA0`, or MIDI 2.0 poly
+pressure -- arrives at a plugin's input port as a per-note event.
+**Note Splitter** routes it through the same zone channel and
+transpose as notes, so per-note pressure keeps its zone identity.
+As with every plugin callback, an event a plugin does not handle is
+consumed rather than forwarded: the Arpeggiator and Euclidean pass
+channel aftertouch through but swallow poly aftertouch, because
+their held buffers carry no per-note pressure.
+
 ## Adding and Removing Instances
 
 1. Tap **Add** at the bottom of the matrix.
@@ -142,7 +153,7 @@ renaming and re-routing, not removal (re-adding gives defaults);
 | **Latency** | Adds a fixed ms delay (1--100 ms) to every event before forwarding; clock + transport pass through untouched. Compensates synths whose own MIDI-in lands the sound late |
 | **Master Clock** | Internal BPM clock with start/stop/continue, beat meter, bar counter |
 | **MIDI Delay** | Pre-scheduled echoes with feedback repeats and velocity decay; sync rate or free ms |
-| **Note Splitter** | Splits keyboard at a configurable note into two channels with per-zone transpose |
+| **Note Splitter** | Splits keyboard at a configurable note into two channels with per-zone transpose; polyphonic aftertouch follows the zone routing |
 | **Note Transpose** | Shifts all notes up or down by semitones |
 | **Panic Button** | All Notes Off; second tap upgrades to All Sound Off |
 | **Pitch CC** | Each Note On emits a pitch CC (base value ± semitones from a base note) then the Note On itself — chromatic playback for samplers like the Volca Sample that pitch via CC |

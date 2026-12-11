@@ -4,6 +4,11 @@ User-visible changes. Short tagged one-liners, no code or commit
 hashes. Tags: Added, Improved, Fix, Changed, Removed.
 
 
+2026-12-11 — Unreleased
+
+- Fix: **polyphonic aftertouch now passes through plugins.** MIDI 1.0 poly AT (status 0xA0 — e.g. a Hydrasynth in poly-aftertouch mode) and MIDI 2.0 poly pressure arrived at a plugin's input port but were dropped by the event dispatch: no plugin could see or forward them, so per-note aftertouch went silent the moment it ran through, say, a Note Splitter, while a direct cable passed it. The plugin API gains `on_poly_aftertouch(channel, note, value)` plus `send_poly_aftertouch(...)` / `send_poly_aftertouch_at(...)` (float MIDI units for hi-res opt-in plugins, matching CC/note-on), and Note Splitter (v1.1) routes poly aftertouch through the same zone channel and transpose as notes. The Arpeggiator and Euclidean consume poly aftertouch — no per-note routing there — and the manual now documents poly-AT handling generically (chapter 7) and per plugin (appendix A).
+
+
 2026-12-04 — Version 6.0.1
 
 The first stable since 6.0.0, collecting the beta cycle

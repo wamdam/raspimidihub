@@ -245,6 +245,13 @@ class PluginAlsaClient:
             words = _ump.note_on(0, kwargs.get("channel", 0) & 0xF,
                                  kwargs.get("note", 0),
                                  _ms.lattice_interp(kwargs["velocity"], 7, 16))
+        elif ev_type == MidiEventType.KEYPRESS \
+                and isinstance(kwargs.get("velocity"), float):
+            # Polyphonic aftertouch: 32-bit value, same interpolation
+            # as CC (the poly-pressure slot is 32-bit in UMP).
+            words = _ump.poly_pressure(0, kwargs.get("channel", 0) & 0xF,
+                                       kwargs.get("note", 0),
+                                       _ms.lattice_interp(kwargs["velocity"]))
         else:
             return False
         self._send_ump_words(words)

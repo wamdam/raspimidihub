@@ -35,7 +35,8 @@ def make_event(
     ev.dest.client = dst_client
     ev.dest.port = dst_port
 
-    if ev_type in (MidiEventType.NOTEON, MidiEventType.NOTEOFF):
+    if ev_type in (MidiEventType.NOTEON, MidiEventType.NOTEOFF,
+                   MidiEventType.KEYPRESS):
         ev.data.note.channel = channel
         ev.data.note.note = note
         ev.data.note.velocity = velocity
@@ -60,6 +61,8 @@ class PluginHarness:
         plugin._send_cc = lambda ch, cc, v: self.sent.append(("cc", ch, cc, v))
         plugin._send_pitchbend = lambda ch, v: self.sent.append(("pitchbend", ch, v))
         plugin._send_aftertouch = lambda ch, v: self.sent.append(("aftertouch", ch, v))
+        plugin._send_poly_aftertouch = lambda ch, n, v: \
+            self.sent.append(("poly_aftertouch", ch, n, v))
         plugin._send_program_change = lambda ch, p: self.sent.append(("program_change", ch, p))
         plugin._send_clock = lambda: self.sent.append(("clock",))
         plugin._send_start = lambda: self.sent.append(("start",))
@@ -79,6 +82,8 @@ class PluginHarness:
             self.scheduled.append(("pitchbend", when, ch, v, tag))
         plugin._send_aftertouch_at = lambda when, ch, v, tag=0: \
             self.scheduled.append(("aftertouch", when, ch, v, tag))
+        plugin._send_poly_aftertouch_at = lambda when, ch, n, v, tag=0: \
+            self.scheduled.append(("poly_aftertouch", when, ch, n, v, tag))
         plugin._send_program_change_at = lambda when, ch, p, tag=0: \
             self.scheduled.append(("program_change", when, ch, p, tag))
         plugin._send_clock_at = lambda when, tag=0: \

@@ -123,7 +123,10 @@ scaled across the param's range and snapped to the nearest option.
 **Input.** Notes (held buffer), CC 64 (sustain -- released keys keep
 arping until pedal lift), CC 70..83, Clock + Transport (Sync `tempo`
 / `transport`), the 8 learnable notes on **Ctrl Ch** (consumed).
-**Output.** Notes; Aftertouch and Pitch Bend pass through.
+**Output.** Notes; Aftertouch and Pitch Bend pass through. Polyphonic
+aftertouch is consumed -- the Arp has no per-note poly-AT story: the
+held buffer carries note, velocity and channel only, so a held key's
+poly aftertouch never follows the notes the Arp voices.
 **Clock.** External (`tempo` / `transport`) or internal **BPM**
 (`free`).
 
@@ -259,7 +262,9 @@ across the range, as on the Arpeggiator.
 release), CC 70..83 / 85..88, 8 learnable notes on **Ctrl Ch**
 (consumed), Clock + Transport.
 **Output.** Notes (Bjorklund-voiced, scale-quantised); Aftertouch and
-Pitch Bend pass through.
+Pitch Bend pass through. Polyphonic aftertouch is consumed -- like the
+Arp, the held buffer carries no per-note pressure, so a held key's
+poly aftertouch never follows the notes it voices.
 **Clock.** External (`tempo` / `transport`) or internal **BPM**
 (`free`).
 

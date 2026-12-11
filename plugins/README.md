@@ -107,6 +107,7 @@ discard the event (no pass-through by default).
 | `on_note_off(channel, note)` | `int, int` | Note released. |
 | `on_cc(channel, cc, value)` | `int, int, int` | Control Change message. |
 | `on_aftertouch(channel, value)` | `int, int` | Channel pressure (aftertouch). |
+| `on_poly_aftertouch(channel, note, value)` | `int, int, int` | Polyphonic aftertouch for one note (MIDI 1.0 status `0xA0` / MIDI 2.0 poly pressure). |
 | `on_pitchbend(channel, value)` | `int, int` | Pitch bend wheel. |
 | `on_program_change(channel, program)` | `int, int` | Program change. |
 | `on_tick(division)` | `str` | Clock tick at a given division (e.g. `"1/8"`). |
@@ -123,6 +124,7 @@ Call these from your callbacks to send MIDI to the plugin's output port:
 - `self.send_cc(channel, cc, value)`
 - `self.send_pitchbend(channel, value)`
 - `self.send_aftertouch(channel, value)`
+- `self.send_poly_aftertouch(channel, note, value)`
 - `self.send_program_change(channel, program)`
 
 ### Reading Parameters

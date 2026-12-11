@@ -800,6 +800,7 @@ class PluginBase:
         self._send_cc = None
         self._send_pitchbend = None
         self._send_aftertouch = None
+        self._send_poly_aftertouch = None
         self._send_program_change = None
         self._send_clock = None
         self._send_start = None
@@ -817,6 +818,7 @@ class PluginBase:
         self._send_note_off_at = None
         self._send_pitchbend_at = None
         self._send_aftertouch_at = None
+        self._send_poly_aftertouch_at = None
         self._send_program_change_at = None
         self._send_clock_at = None
         self._cancel_scheduled = None
@@ -915,6 +917,12 @@ class PluginBase:
     def on_aftertouch(self, channel: int, value: int) -> None:
         pass
 
+    def on_poly_aftertouch(self, channel: int, note: int, value: int) -> None:
+        """Polyphonic aftertouch for one note (MIDI 1.0 status 0xA0 /
+        MIDI 2.0 poly pressure). `value` is int 0-127, or float MIDI
+        units when the plugin declares `wants_hires_input`."""
+        pass
+
     def on_pitchbend(self, channel: int, value: int) -> None:
         pass
 
@@ -980,6 +988,10 @@ class PluginBase:
     def send_aftertouch(self, channel: int, value: int) -> None:
         if self._send_aftertouch:
             self._send_aftertouch(channel, value)
+
+    def send_poly_aftertouch(self, channel: int, note: int, value: int) -> None:
+        if self._send_poly_aftertouch:
+            self._send_poly_aftertouch(channel, note, value)
 
     def send_program_change(self, channel: int, program: int) -> None:
         if self._send_program_change:
@@ -1060,6 +1072,14 @@ class PluginBase:
             self._send_aftertouch_at(when_monotonic, channel, value, tag)
         elif self._send_aftertouch:
             self._send_aftertouch(channel, value)
+
+    def send_poly_aftertouch_at(self, when_monotonic: float, channel: int,
+                                note: int, value: int, tag: int = 0) -> None:
+        if self._send_poly_aftertouch_at:
+            self._send_poly_aftertouch_at(when_monotonic, channel, note,
+                                          value, tag)
+        elif self._send_poly_aftertouch:
+            self._send_poly_aftertouch(channel, note, value)
 
     def send_program_change_at(self, when_monotonic: float, channel: int,
                                program: int, tag: int = 0) -> None:

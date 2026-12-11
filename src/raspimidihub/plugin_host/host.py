@@ -272,6 +272,9 @@ class PluginHost:
             MidiEventType.PITCHBEND, channel=ch, value=val)
         instance.plugin._send_aftertouch = lambda ch, val: alsa_client.send_event(
             MidiEventType.CHANPRESS, channel=ch, value=val)
+        instance.plugin._send_poly_aftertouch = lambda ch, note, val: \
+            alsa_client.send_event(MidiEventType.KEYPRESS, channel=ch,
+                                   note=note, velocity=val)
         instance.plugin._send_program_change = lambda ch, prog: alsa_client.send_event(
             MidiEventType.PGMCHANGE, channel=ch, value=prog)
         instance.plugin._send_clock = lambda: alsa_client.send_event(MidiEventType.CLOCK)
@@ -319,6 +322,11 @@ class PluginHost:
         instance.plugin._send_aftertouch_at = lambda when, ch, val, tag=0: \
             alsa_client.send_event_at(when, MidiEventType.CHANPRESS,
                                        tag=tag, channel=ch, value=val)
+        instance.plugin._send_poly_aftertouch_at = \
+            lambda when, ch, note, val, tag=0: \
+            alsa_client.send_event_at(when, MidiEventType.KEYPRESS,
+                                       tag=tag, channel=ch, note=note,
+                                       velocity=val)
         instance.plugin._send_program_change_at = lambda when, ch, prog, tag=0: \
             alsa_client.send_event_at(when, MidiEventType.PGMCHANGE,
                                        tag=tag, channel=ch, value=prog)
@@ -562,6 +570,19 @@ class PluginHost:
                 plugin.on_pitchbend(ev.data.control.channel, ev.data.control.value)
             elif ev.type == MidiEventType.CHANPRESS:
                 plugin.on_aftertouch(ev.data.control.channel, ev.data.control.value)
+            elif ev.type == MidiEventType.KEYPRESS:
+                # Polyphonic aftertouch (MIDI 1.0 status 0xA0 / MIDI 2.0
+                # poly pressure). The pressure rides in the note "velocity"
+                # slot; a MIDI 2.0 source's shim carries the hi-res value
+                # as hires["value_f"] (float MIDI units) for plugins that
+                # opted in.
+                poly_val = ev.data.note.velocity
+                hires = getattr(ev, "hires", None)
+                if hires and plugin.wants_hires_input \
+                        and "value_f" in hires:
+                    poly_val = hires["value_f"]
+                plugin.on_poly_aftertouch(ev.data.note.channel,
+                                          ev.data.note.note, poly_val)
             elif ev.type == MidiEventType.PGMCHANGE:
                 plugin.on_program_change(ev.data.control.channel, ev.data.control.value)
             elif ev.type == MidiEventType.CLOCK:

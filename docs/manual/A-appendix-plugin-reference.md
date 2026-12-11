@@ -61,7 +61,8 @@ CC automation:
 CC 70..83 (automation), Clock + Transport, the 8 learnable notes
 on Ctrl Ch when set.
 **Output.** Notes (the arpeggiated stream); Aftertouch and Pitch
-Bend pass through.
+Bend pass through; polyphonic aftertouch is consumed (no per-note
+poly-AT routing).
 **Clock.** Consumes external clock when Sync is `tempo` or
 `transport`; free-runs at BPM when `free`.
 
@@ -121,7 +122,8 @@ CC automation (shared params match the Arp / Euclidean):
 8 learnable notes on Ctrl Ch when set (each picks a pattern slot;
 consumed, not played), Clock + Transport, Aftertouch, Pitch Bend.
 **Output.** Notes (grid-voiced); Aftertouch and Pitch Bend pass
-through.
+through; polyphonic aftertouch is consumed (no per-note poly-AT
+routing).
 **Clock.** Consumes external clock when Sync is `tempo` or
 `transport` (one subdivision per axis); free-runs at BPM when
 `free`.
@@ -406,9 +408,10 @@ independent per-zone transpose.
 | Upper Zone -- **Channel** | ChannelSelect | 1--16 | 2 |
 | Upper Zone -- **Transpose** | Wheel | -48..+48 semitones | 0 (CC 76 default) |
 
-**Input.** Notes.
-**Output.** Notes routed to the lower or upper zone channel based
-on the split point.
+**Input.** Notes, polyphonic aftertouch.
+**Output.** Notes and polyphonic aftertouch routed to the lower or
+upper zone channel based on the split point -- aftertouch is
+transposed together with its zone's notes.
 **Clock.** None.
 
 ![Note Splitter config panel.](../screenshots/15-plugin-note-splitter.png){width=35%}

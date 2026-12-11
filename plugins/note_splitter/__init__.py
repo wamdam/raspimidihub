@@ -15,7 +15,7 @@ class NoteSplitter(PluginBase):
     NAME = "Note Splitter"
     DESCRIPTION = "Split keyboard at a note into two channels"
     AUTHOR = "RaspiMIDIHub"
-    VERSION = "1.0"
+    VERSION = "1.1"
     HELP = """\
 Splits a keyboard at a chosen note, sending lower notes to one MIDI
 channel and upper notes to another. Lets you play two sounds from
@@ -23,7 +23,10 @@ a single keyboard.
 
 Each zone has its own channel and transpose (+-48 semitones).
 Example: Split at C4, lower ch1 transpose -12 (bass octave down),
-upper ch2 transpose 0 (piano). Left hand plays bass, right plays piano."""
+upper ch2 transpose 0 (piano). Left hand plays bass, right plays piano.
+
+Polyphonic aftertouch follows the same zone routing: it is stamped
+onto the zone channel and transposed with the zone's notes."""
 
     params = [
         NoteSelect("split_point", "Split Point", default=60, default_cc=74),
@@ -37,8 +40,8 @@ upper ch2 transpose 0 (piano). Left hand plays bass, right plays piano."""
         ]),
     ]
 
-    inputs = ["Notes", "CC (long-press Split Point / Transpose wheels to bind)"]
-    outputs = ["Notes (lower → ch A, upper → ch B)"]
+    inputs = ["Notes, poly aftertouch", "CC (long-press Split Point / Transpose wheels to bind)"]
+    outputs = ["Notes + poly aftertouch (lower → ch A, upper → ch B)"]
 
     def _route(self, note):
         """Returns list of (channel, transposed_note) for this note."""
@@ -66,6 +69,10 @@ upper ch2 transpose 0 (piano). Left hand plays bass, right plays piano."""
     def on_note_off(self, channel, note):
         for ch, n in self._route(note):
             self.send_note_off(ch, n)
+
+    def on_poly_aftertouch(self, channel, note, value):
+        for ch, n in self._route(note):
+            self.send_poly_aftertouch(ch, n, value)
 
     def on_cc(self, channel, cc, value):
         self.send_cc(channel, cc, value)
