@@ -160,6 +160,52 @@ code first, object to silent architectural sprawl, recommend a
 refactor first when the goal is easier with one) apply here
 unchanged.
 
+## Bug fixes are TDD — reproduce first, then fix
+
+Every behavioural bug fix ships with a test that **reproduces the
+bug**, written **before** the fix. The order is not negotiable:
+
+1. Write the test against the **unfixed** code and watch it **fail** —
+   with the bug's actual signature (wrong value, missing message,
+   wrong count, stuck state…), not an import error or a crash.
+2. Only then implement the fix.
+3. The same test now passes; it becomes the permanent regression
+   guard.
+
+**The test must be runnable against both the old and the new code.**
+A test that imports functions the fix introduces cannot fail against
+the old tree — it fails at *import*, which proves nothing about the
+bug. Write the reproduction against an interface that already exists
+(the real public flow the user touches — the real read loop, the real
+router, the real API handler) and assert the observable outcome.
+Then **counter-check**: run the new test against the pre-fix code
+(throwaway `git worktree add --detach /tmp/x <pre-fix-commit>`, copy
+the test in, run it there) and confirm it fails *there* with the bug's
+signature. If it doesn't fail, it isn't reproducing the bug — rewrite
+it.
+
+When the bug only fully manifests in external hardware, reproduce the
+**software-side signature** that triggers it — the wire pattern, the
+event sequence, the state transition. That is what the fix changes and
+what the test can pin; the hardware's reaction can't be asserted in
+CI, but the trigger can.
+
+Learned on issue #7 (CC32 + Program Change lost on BLE-MIDI output):
+the first test batch only covered the *new* helper functions
+(`encode_ble_midi_batch`, `_drain_in_port`) — against the old code
+they wouldn't fail, they wouldn't even import. The real guard lives in
+`tests/test_ble_readloop.py`: it drives the actual `_alsa_read_loop`
+with a scripted ALSA stream and a fake GATT characteristic and asserts
+*what leaves the bridge* — one write carrying both messages. Against
+the old code it fails with exactly the reported pattern: two separate
+single-message writes.
+
+This applies to every user-visible bug — lost/dropped messages, wrong
+values, stuck notes, UI that doesn't update, config that doesn't
+persist. Purely internal changes (refactor, build system, perf) are
+exempt; the moment a fix changes observable behaviour, the
+fail-first test is mandatory.
+
 ## Python dependencies
 
 The user-level rule from `~/.claude/CLAUDE.md` -- add new Python
