@@ -4,7 +4,7 @@ User-visible changes. Short tagged one-liners, no code or commit
 hashes. Tags: Added, Improved, Fix, Changed, Removed.
 
 
-2026-12-11 — Unreleased
+2026-12-11 — Version 6.0.2b2
 
 - Fix: **a Program Change immediately after a Bank Select (CC32) now survives BLE-MIDI output** (issue #7 — Zoom B6 behind a Zoom BTA-1 lost the PC every time it followed a CC32; a 0.3 s pause in between was the workaround, USB and direct-BLE paths were unaffected). The bridge used to put each MIDI event on the wire as its own single-message BLE-MIDI packet, and two of those writes in rapid succession were not reliably delivered; the BLE read loop now drains the port in passes and packs a burst into one multi-message BLE-MIDI packet — a single atomic GATT write, sized to the negotiated ATT MTU.
 
