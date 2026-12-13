@@ -5,7 +5,7 @@
   <meta name="generator" content="pandoc" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <meta name="author" content="RaspiMIDIHub Project" />
-  <meta name="dcterms.date" content="2026-12-04" />
+  <meta name="dcterms.date" content="2026-12-13" />
   <title>RaspiMIDIHub</title>
   <style>
     code{white-space: pre-wrap;}
@@ -96,7 +96,7 @@
 <h1 class="title">RaspiMIDIHub</h1>
 <p class="subtitle">User Manual</p>
 <p class="author">RaspiMIDIHub Project</p>
-<p class="date">2026-12-04</p>
+<p class="date">2026-12-13</p>
 </header>
 <nav id="TOC" role="doc-toc">
 <h2 id="toc-title">Contents</h2>
@@ -301,6 +301,8 @@ Instruments</a>
 <ul>
 <li><a href="#the-plugin-model" id="toc-the-plugin-model">The Plugin
 Model</a></li>
+<li><a href="#polyphonic-aftertouch"
+id="toc-polyphonic-aftertouch">Polyphonic Aftertouch</a></li>
 <li><a href="#adding-and-removing-instances"
 id="toc-adding-and-removing-instances">Adding and Removing
 Instances</a></li>
@@ -2247,6 +2249,15 @@ A</strong>.</p>
 and output ports: route, filter, map, and save it like USB hardware.
 Behaviour lives in the plugin’s configuration panel, routing in the
 matrix.</p>
+<h2 id="polyphonic-aftertouch">Polyphonic Aftertouch</h2>
+<p>Polyphonic aftertouch – MIDI 1.0 status <code>0xA0</code>, or MIDI
+2.0 poly pressure – arrives at a plugin’s input port as a per-note
+event. <strong>Note Splitter</strong> routes it through the same zone
+channel and transpose as notes, so per-note pressure keeps its zone
+identity. As with every plugin callback, an event a plugin does not
+handle is consumed rather than forwarded: the Arpeggiator and Euclidean
+pass channel aftertouch through but swallow poly aftertouch, because
+their held buffers carry no per-note pressure.</p>
 <h2 id="adding-and-removing-instances">Adding and Removing
 Instances</h2>
 <ol type="1">
@@ -2452,7 +2463,7 @@ rate or free ms</td>
 <tr class="odd">
 <td><strong>Note Splitter</strong></td>
 <td>Splits keyboard at a configurable note into two channels with
-per-zone transpose</td>
+per-zone transpose; polyphonic aftertouch follows the zone routing</td>
 </tr>
 <tr class="even">
 <td><strong>Note Transpose</strong></td>
@@ -2867,6 +2878,9 @@ released keys keep arping until pedal lift), CC 70..83, Clock +
 Transport (Sync <code>tempo</code> / <code>transport</code>), the 8
 learnable notes on <strong>Ctrl Ch</strong> (consumed).
 <strong>Output.</strong> Notes; Aftertouch and Pitch Bend pass through.
+Polyphonic aftertouch is consumed – the Arp has no per-note poly-AT
+story: the held buffer carries note, velocity and channel only, so a
+held key’s poly aftertouch never follows the notes the Arp voices.
 <strong>Clock.</strong> External (<code>tempo</code> /
 <code>transport</code>) or internal <strong>BPM</strong>
 (<code>free</code>).</p>
@@ -3064,9 +3078,12 @@ across the range, as on the Arpeggiator.</p>
 chord across release), CC 70..83 / 85..88, 8 learnable notes on
 <strong>Ctrl Ch</strong> (consumed), Clock + Transport.
 <strong>Output.</strong> Notes (Bjorklund-voiced, scale-quantised);
-Aftertouch and Pitch Bend pass through. <strong>Clock.</strong> External
-(<code>tempo</code> / <code>transport</code>) or internal
-<strong>BPM</strong> (<code>free</code>).</p>
+Aftertouch and Pitch Bend pass through. Polyphonic aftertouch is
+consumed – like the Arp, the held buffer carries no per-note pressure,
+so a held key’s poly aftertouch never follows the notes it voices.
+<strong>Clock.</strong> External (<code>tempo</code> /
+<code>transport</code>) or internal <strong>BPM</strong>
+(<code>free</code>).</p>
 <h3 id="polyrhythm">Polyrhythm</h3>
 <p>A routing-matrix configuration, not a parameter: two instances on one
 clock with co-prime pulse / step counts.</p>
@@ -6029,7 +6046,8 @@ what is specific to each plugin.</p>
 <p><strong>Input.</strong> Notes (held-note buffer), CC 64 (temporary
 Hold), CC 70..83 (automation), Clock + Transport, the 8 learnable notes
 on Ctrl Ch when set. <strong>Output.</strong> Notes (the arpeggiated
-stream); Aftertouch and Pitch Bend pass through. <strong>Clock.</strong>
+stream); Aftertouch and Pitch Bend pass through; polyphonic aftertouch
+is consumed (no per-note poly-AT routing). <strong>Clock.</strong>
 Consumes external clock when Sync is <code>tempo</code> or
 <code>transport</code>; free-runs at BPM when <code>free</code>.</p>
 <figure>
@@ -6287,9 +6305,10 @@ Fill Ch (record cell offsets), CC 70..75 / 79 / 83 / 87 (automation), 8
 learnable notes on Ctrl Ch when set (each picks a pattern slot;
 consumed, not played), Clock + Transport, Aftertouch, Pitch Bend.
 <strong>Output.</strong> Notes (grid-voiced); Aftertouch and Pitch Bend
-pass through. <strong>Clock.</strong> Consumes external clock when Sync
-is <code>tempo</code> or <code>transport</code> (one subdivision per
-axis); free-runs at BPM when <code>free</code>.</p>
+pass through; polyphonic aftertouch is consumed (no per-note poly-AT
+routing). <strong>Clock.</strong> Consumes external clock when Sync is
+<code>tempo</code> or <code>transport</code> (one subdivision per axis);
+free-runs at BPM when <code>free</code>.</p>
 <figure>
 <img src="screenshots/cartesian-play.png" style="width:42.0%"
 alt="Cartesian play surface." />
@@ -7144,9 +7163,11 @@ independent per-zone transpose.</p>
 </tr>
 </tbody>
 </table>
-<p><strong>Input.</strong> Notes. <strong>Output.</strong> Notes routed
-to the lower or upper zone channel based on the split point.
-<strong>Clock.</strong> None.</p>
+<p><strong>Input.</strong> Notes, polyphonic aftertouch.
+<strong>Output.</strong> Notes and polyphonic aftertouch routed to the
+lower or upper zone channel based on the split point – aftertouch is
+transposed together with its zone’s notes. <strong>Clock.</strong>
+None.</p>
 <figure>
 <img src="screenshots/15-plugin-note-splitter.png"
 style="width:35.0%" alt="Note Splitter config panel." />
