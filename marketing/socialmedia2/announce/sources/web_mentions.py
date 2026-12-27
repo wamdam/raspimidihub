@@ -3,8 +3,10 @@
 Searches DuckDuckGo for the configured queries, drops everything from our own
 domains (site/docs, YouTube channel, Mastodon, our GitHub), fetches the
 remaining candidate pages, and asks the LLM whether each page is a GENUINE,
-POSITIVE third-party write-up about RaspiMIDIHub. Only positives become
-posts — a short thank-you with a quote from the article and its link.
+POSITIVE third-party write-up about RaspiMIDIHub. Positives become a short
+thank-you with a quote and its link; critical/mixed mentions (LLM-judged
+only) become a constructive engagement post: acknowledge, invite the
+community's experience, point at the GitHub issue tracker.
 
 DuckDuckGo notes (learned the hard way, 2026-12):
 - DDG's bot detection **fingerprints the TLS stack**: python-requests and
@@ -26,9 +28,11 @@ Pipeline per tick (source interval ≈ 6h → ~4 searches/day):
   1. search (cached 2h per query) → canonicalise, dedupe, drop own domains
   2. drop URLs already announced or already judged ('seen' state list)
   3. fetch up to MAX_NEW candidate pages (cached 7d), extract readable text
-  4. LLM verdict {relevant, positive, quote, summary}; keyword heuristic when
-     the LLM is off/unavailable
-  5. return up to MAX_POSTS positive items; render() writes the post
+  4. LLM verdict {relevant, sentiment: positive|mixed|negative, quote,
+     summary}; keyword heuristic when the LLM is off/unavailable
+  5. return up to MAX_POSTS positive items AND up to MAX_ENGAGEMENT
+     engagement items (mixed/negative, LLM-judged only); render() writes
+     the thank-you or the engagement post
 
 State: the dedupe key is the sha1 of the canonical URL (hash the SOURCE —
 the article URL — never the LLM's wording). Judged-and-rejected URLs go into
@@ -84,11 +88,11 @@ _CLASSIFY_SYSTEM = (
     "different product that happens to share a name, not a generic MIDI-hub "
     "listicle that merely mentions it in passing, not our own website/docs/"
     "YouTube/Mastodon/GitHub.\n"
-    "2. positive — does the author speak favourably about RaspiMIDIHub "
-    "(praise, recommendation, a build write-up that worked well)? Neutral "
-    "news or criticism is NOT positive.\n"
+    "2. sentiment — one of \"positive\" (praise, recommendation, a build "
+    "write-up that worked well), \"mixed\" (some praise and some "
+    "criticism), or \"negative\" (criticism or reported problems).\n"
     "Answer with ONLY a JSON object, no other text:\n"
-    '{"relevant": true, "positive": true, '
+    '{"relevant": true, "sentiment": "positive", '
     '"quote": "one short verbatim quote (max 200 chars) showing the '
     'author\'s opinion", '
     '"summary": "one sentence: what the author says about RaspiMIDIHub"}'
@@ -101,6 +105,19 @@ _RENDER_SYSTEM = (
     "friendly and concrete, at most one emoji, NO hashtags, under 350 "
     "characters. Do not include any URL."
 )
+
+_ENGAGE_SYSTEM = (
+    "You write short, constructive Mastodon posts for RaspiMIDIHub, an "
+    "open-source Raspberry Pi USB MIDI hub. Someone published critical or "
+    "mixed feedback about it. Acknowledge it warmly, invite the community's "
+    "own experience, and invite people to open an issue at the project's "
+    "GitHub tracker so the problem can be worked on (the links are appended "
+    "for you — do not include URLs yourself). 1-2 sentences, non-defensive, "
+    "at most one emoji, no hashtags. Do not repeat the complaint as verified "
+    "fact ('some users report…' is fine); never name the author; never claim "
+    "a fix, version or workaround the repo does not document."
+)
+_ISSUE_URL = 'https://github.com/wamdam/raspimidihub/issues'
 
 # Heuristic fallback markers (only used when the LLM is off or unreachable).
 _POSITIVE_MARKERS = (
@@ -411,9 +428,12 @@ def _parse_verdict(raw: str):
         return None
     if not isinstance(d, dict):
         return None
+    sent = str(d.get('sentiment') or '').lower()
+    if sent not in ('positive', 'mixed', 'negative'):
+        sent = 'positive' if d.get('positive') else 'mixed'  # legacy replies
     return {
         'relevant': bool(d.get('relevant')),
-        'positive': bool(d.get('positive')),
+        'sentiment': sent,
         'quote': str(d.get('quote') or '')[:200],
         'summary': str(d.get('summary') or '')[:300],
     }
@@ -425,17 +445,20 @@ def heuristic_verdict(text: str, title: str):
     no negative markers."""
     low = text.lower()
     if 'raspimidihub' not in low:
-        return {'relevant': False, 'positive': False, 'quote': '',
+        return {'relevant': False, 'sentiment': 'mixed', 'quote': '',
                 'summary': ''}
     pos = [m for m in _POSITIVE_MARKERS if m in low]
     neg = [m for m in _NEGATIVE_MARKERS if m in low]
-    if not pos or neg:
-        return {'relevant': True, 'positive': False, 'quote': '',
+    if neg:
+        return {'relevant': True, 'sentiment': 'negative', 'quote': '',
+                'summary': ''}
+    if not pos:
+        return {'relevant': True, 'sentiment': 'mixed', 'quote': '',
                 'summary': ''}
     sentences = re.split(r'(?<=[.!?])\s+', text)
     quote = next((s.strip() for s in sentences
                   if any(m in s.lower() for m in pos)), title)
-    return {'relevant': True, 'positive': True, 'quote': quote[:200],
+    return {'relevant': True, 'sentiment': 'positive', 'quote': quote[:200],
             'summary': title[:200]}
 
 
@@ -461,7 +484,8 @@ class WebMentionsSource(Source):
 
         Returns (verdict, retryable). verdict None + retryable False means
         'judged not postable' (remember it); retryable True means 'fetch
-        failed, try again next tick' (do NOT remember)."""
+        failed, try again next tick' (do NOT remember). The verdict carries
+        'sentiment' and 'via_llm' — routing (find_new / render) uses both."""
         url = item['url']
         if any(url.lower().endswith(ext) for ext in _SKIP_EXT):
             return None, False
@@ -486,12 +510,12 @@ class WebMentionsSource(Source):
             verdict = _parse_verdict(
                 llm.generate(_CLASSIFY_SYSTEM, user, temperature=0.2))
             if verdict is not None:
-                return (verdict, False) if (verdict['relevant']
-                                            and verdict['positive']) \
-                    else (None, False)
+                verdict['via_llm'] = True
+                return verdict, False
             # LLM unreachable → fall through to the heuristic
         v = heuristic_verdict(text, item['title'])
-        return (v, False) if v['positive'] else (None, False)
+        v['via_llm'] = False
+        return (v, False) if v['relevant'] else (None, False)
 
     # -- Source contract ----------------------------------------------------
 
@@ -515,7 +539,7 @@ class WebMentionsSource(Source):
             return []
         seen = list(s.get('seen', []))
         seen_set = set(seen) | set(s.get('announced', []))
-        out = []
+        out, engaged = [], []
         judged = 0
         for r in results:
             if r['key'] in seen_set:
@@ -526,15 +550,29 @@ class WebMentionsSource(Source):
             judged += 1
             if retryable:
                 continue  # fetch failed — not remembered, retries next tick
-            if verdict is None:
+            if verdict is None or not verdict['relevant']:
                 seen.append(r['key'])  # judged not postable — remember it
                 continue
-            r = dict(r, verdict=verdict)
-            out.append(r)
-            if len(out) >= config.WEB_MENTIONS_MAX_POSTS:
+            if verdict['sentiment'] == 'positive':
+                if len(out) < config.WEB_MENTIONS_MAX_POSTS:
+                    out.append(dict(r, verdict=verdict))
+                # beyond the cap: judged but held for a later tick, NOT
+                # remembered as seen (a postable mention must not be lost)
+            elif (verdict.get('via_llm')
+                  and verdict['sentiment'] in ('mixed', 'negative')):
+                # Critical/mixed feedback: engagement post (auto-post route
+                # approved by the owner, 2026-12-27). Heuristic-only verdicts
+                # never engage — keywords are too blunt to answer criticism.
+                if len(engaged) < config.WEB_MENTIONS_MAX_ENGAGEMENT:
+                    engaged.append(dict(r, verdict=verdict))
+            else:
+                seen.append(r['key'])  # relevant but not postable
+                continue
+            if (len(out) >= config.WEB_MENTIONS_MAX_POSTS
+                    and len(engaged) >= config.WEB_MENTIONS_MAX_ENGAGEMENT):
                 break
         s['seen'] = seen[-500:]
-        return out
+        return out + engaged
 
     def latest(self) -> list:
         """For --force / scheduler topic checks: current results, no state.
@@ -567,6 +605,9 @@ class WebMentionsSource(Source):
                 raise ValueError(
                     f"web_mentions: {item['url']} judged not postable "
                     "(not a genuine positive third-party mention)")
+        if verdict is not None and verdict.get('via_llm') and \
+                verdict['sentiment'] in ('mixed', 'negative'):
+            return self._render_engage(item, verdict, llm)
         user = (f"Article title: {item['title']}\n"
                 f"Quote from the article: {verdict.get('quote', '')}\n"
                 f"Summary: {verdict.get('summary', '')}\n\n"
@@ -578,3 +619,27 @@ class WebMentionsSource(Source):
                                fallback=fallback, max_len=350)
         return Post(text=append_link(f"💬 {text}", item['url']),
                     source=self.name, dedupe_key=item['key'])
+
+    def _render_engage(self, item, verdict, llm) -> Post:
+        """Critical/mixed mention → engagement post: acknowledge, invite
+        experience, point at the issue tracker. Two links (discussion +
+        tracker) plus the tag must fit Mastodon's 500 hard cap; the prompt
+        states a body target and overruns keep complete sentences (same
+        budget pattern as the notices source)."""
+        url = item['url']
+        room = max(120, 500 - len(url) - len(_ISSUE_URL) - 4 - 8)
+        budget = min(room, 240)
+        user = (f"Article title: {item['title']}\n"
+                f"Quote from the article: {verdict.get('quote', '')}\n"
+                f"Summary: {verdict.get('summary', '')}\n"
+                f"Keep the body under {budget} characters.\n\n"
+                "Write only the post text.")
+        quote = clean(verdict.get('quote') or item['title'], 140)
+        fallback = (f"Feedback about RaspiMIDIHub is welcome — “{quote}” — "
+                    "tell us your experience, or open an issue so we can "
+                    "look into it.")
+        text = llm_or_template(llm, _ENGAGE_SYSTEM, user,
+                               fallback=fallback, max_len=room,
+                               temperature=0.4)
+        text = append_link(append_link(text, url), _ISSUE_URL)
+        return Post(text=text, source=self.name, dedupe_key=item['key'])

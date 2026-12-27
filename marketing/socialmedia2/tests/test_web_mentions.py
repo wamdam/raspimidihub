@@ -104,32 +104,124 @@ def test_df_param_mapping():
 
 
 def test_parse_verdict_lenient():
-    v = wm._parse_verdict('```json\n{"relevant": true, "positive": true, '
+    v = wm._parse_verdict('```json\n{"relevant": true, "sentiment": "positive", '
                           '"quote": "works great", "summary": "loves it"}\n```')
-    assert v == {'relevant': True, 'positive': True,
+    assert v == {'relevant': True, 'sentiment': 'positive',
                  'quote': 'works great', 'summary': 'loves it'}
     assert wm._parse_verdict('no json here') is None
     assert wm._parse_verdict(None) is None
-    v2 = wm._parse_verdict('{"relevant": 1, "positive": 0}')
-    assert v2['relevant'] is True and v2['positive'] is False
+    # legacy binary replies still parse: positive flag -> sentiment
+    v2 = wm._parse_verdict('{"relevant": 1, "positive": 1}')
+    assert v2['relevant'] is True and v2['sentiment'] == 'positive'
+    v3 = wm._parse_verdict('{"relevant": 1, "positive": 0}')
+    assert v3['sentiment'] == 'mixed'
+    v4 = wm._parse_verdict('{"relevant": 1, "sentiment": "NEGATIVE"}')
+    assert v4['sentiment'] == 'negative'
 
 
 def test_heuristic_verdict():
     good = ("I set up RaspiMIDIHub on a Pi 3B+ and it works great. "
             "Excellent little hub, I recommend it to anyone with DIN gear.")
     v = wm.heuristic_verdict(good, 'My build')
-    assert v['relevant'] and v['positive']
+    assert v['relevant'] and v['sentiment'] == 'positive'
     assert v['quote']  # a sentence from the text
 
     bad = "RaspiMIDIHub is terrible and full of bugs. Avoid it."
-    assert not wm.heuristic_verdict(bad, 'x')['positive']
+    assert wm.heuristic_verdict(bad, 'x')['sentiment'] == 'negative'
 
     other = "Some other product is great."
     v = wm.heuristic_verdict(other, 'x')
-    assert not v['relevant'] and not v['positive']
+    assert not v['relevant']
 
     neutral = "RaspiMIDIHub is a MIDI hub for Raspberry Pi."
-    assert not wm.heuristic_verdict(neutral, 'x')['positive']
+    assert wm.heuristic_verdict(neutral, 'x')['sentiment'] == 'mixed'
+
+
+class _StubLLM:
+    """LLM stub returning one fixed verdict payload for every call."""
+
+    def __init__(self, payload):
+        self.payload = payload
+
+    def generate(self, system, user, **kwargs):
+        return self.payload
+
+
+class _StubState:
+    def __init__(self):
+        self.data = {}
+
+    def src(self, name):
+        return self.data.setdefault(name, {})
+
+
+def _cand(url):
+    return {'url': url, 'title': 'RaspiMIDIHub problems?', 'key': wm._key(url),
+            'snippet': ''}
+
+
+_NEG_VERDICT = ('{"relevant": true, "sentiment": "negative", '
+                '"quote": "notes get dropped", "summary": "reports dropped '
+                'notes"}')
+
+
+def test_engagement_routing_and_cap():
+    """Critical/mixed mentions route to the engagement path, capped."""
+    src = wm.WebMentionsSource()
+    orig_search, orig_fetch = wm.search_all, wm._fetch_page
+    try:
+        wm.search_all = lambda: [_cand('https://a.example/x'),
+                                 _cand('https://b.example/y')]
+        wm._fetch_page = lambda url: (
+            '<html>raspimidihub drops notes sometimes</html>', None)
+        out = src.find_new(_StubState(), _StubLLM(_NEG_VERDICT))
+        assert len(out) == 1, out  # MAX_ENGAGEMENT = 1
+        post = src.render(out[0], _StubLLM(
+            'We hear you — some users report the same. Tell us your '
+            'experience and open an issue so we can look into it. 🛠'))
+        body = post.text.split('\n\nhttps://')[0]
+        assert body.endswith(('.', '!', '?', '🛠')), body[-40:]
+        assert 'https://a.example/x' in post.text      # discussion link
+        assert 'https://github.com/wamdam/raspimidihub/issues' in post.text
+        assert len(post.text) + len('#mentions') <= 500, len(post.text)
+    finally:
+        wm.search_all, wm._fetch_page = orig_search, orig_fetch
+
+
+def test_heuristic_never_engages():
+    """Keyword-only verdicts are too blunt to answer criticism: no posts,
+    the mention is remembered as seen."""
+    src = wm.WebMentionsSource()
+    orig_search, orig_fetch = wm.search_all, wm._fetch_page
+    try:
+        wm.search_all = lambda: [_cand('https://c.example/z')]
+        wm._fetch_page = lambda url: (
+            '<html>raspimidihub is broken and terrible</html>', None)
+        st = _StubState()
+        out = src.find_new(st, None)
+        assert out == []
+        assert st.data['web_mentions']['seen'], 'judged mention not remembered'
+    finally:
+        wm.search_all, wm._fetch_page = orig_search, orig_fetch
+
+
+def test_positive_path_unchanged():
+    """Positive mentions still post the thank-you, not an engagement post."""
+    src = wm.WebMentionsSource()
+    orig_search, orig_fetch = wm.search_all, wm._fetch_page
+    try:
+        wm.search_all = lambda: [_cand('https://d.example/w')]
+        wm._fetch_page = lambda url: ('<html>raspimidihub works great</html>',
+                                      None)
+        out = src.find_new(_StubState(), _StubLLM(
+            '{"relevant": true, "sentiment": "positive", '
+            '"quote": "works great", "summary": "loves it"}'))
+        assert len(out) == 1
+        post = src.render(out[0], _StubLLM('Thanks for the kind words!'))
+        assert post.text.startswith('💬 ')
+        assert 'github.com/wamdam/raspimidihub/issues' not in post.text
+    finally:
+        wm.search_all, wm._fetch_page = orig_search, orig_fetch
 
 
 def test_html_to_text_and_date():

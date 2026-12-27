@@ -109,6 +109,9 @@ WEB_MENTIONS_EXCLUDE_DOMAINS = [
 # Per tick: analyse at most this many NEW urls, post at most this many.
 WEB_MENTIONS_MAX_NEW = int(_env('SOCIAL_WEB_MENTIONS_MAX_NEW', '5'))
 WEB_MENTIONS_MAX_POSTS = int(_env('SOCIAL_WEB_MENTIONS_MAX_POSTS', '2'))
+# Critical/mixed mentions: engagement posts (auto-post route approved by the
+# owner, 2026-12-27); 0 disables the engagement path entirely.
+WEB_MENTIONS_MAX_ENGAGEMENT = int(_env('SOCIAL_WEB_MENTIONS_MAX_ENGAGEMENT', '1'))
 # After DDG's bot challenge (HTTP 202), stop searching for this many minutes
 # — retrying a flagged IP every tick can prolong the flag.
 WEB_MENTIONS_CHALLENGE_COOLDOWN_MINUTES = int(

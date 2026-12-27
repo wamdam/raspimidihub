@@ -299,17 +299,28 @@ found that is genuinely about RaspiMIDIHub AND speaks favourably about it.
    rejected against `SOCIAL_WEB_MENTIONS_MAX_AGE_DAYS` (default off).
 5. **LLM verdict per candidate page.** Fetch the page (7-day cache), extract
    readable text, ask the LLM for
-   `{relevant, positive, quote, summary}` at temperature 0.2. Only
-   `relevant && positive` posts. The quote is the grounding — the post thanks
-   the author and links the article; nothing is posted from a title alone.
-   Keyword-score heuristic when the LLM is off/unavailable (conservative:
-   needs the product name + a positive marker + no negative markers).
-6. **Two state lists.** `announced` = posted (dedupe key = sha1 of the
+   `{relevant, sentiment: positive|mixed|negative, quote, summary}` at
+   temperature 0.2. The quote is the grounding — nothing is posted from a
+   title alone. Keyword-score heuristic when the LLM is off/unavailable
+   (conservative: needs the product name + a positive marker + no negative
+   markers; heuristic verdicts never engage).
+6. **Engagement posts for critical/mixed mentions** (owner-approved
+   auto-post, 2026-12-27). `relevant + mixed/negative`, LLM-judged only,
+   renders a constructive post: acknowledge, invite the community's
+   experience, invite a GitHub issue — two links (discussion + tracker) plus
+   the tag, budgeted against Mastodon's 500 hard cap with the body target
+   stated in the prompt (same pattern as notices). Guardrails in the render
+   prompt: never repeat the complaint as verified fact, never name the
+   author, never claim a fix/version/workaround the repo does not document.
+   Cap `SOCIAL_WEB_MENTIONS_MAX_ENGAGEMENT` (default 1; 0 disables the path).
+   Positive mentions keep the thank-you post (`MAX_POSTS`); over-cap items
+   stay unjudged-remembered (not `seen`) so a postable mention is never lost.
+7. **Two state lists.** `announced` = posted (dedupe key = sha1 of the
    canonical URL — hash the SOURCE, never the LLM wording). `seen` =
    judged-not-postable, so rejected URLs are never re-analysed (no wasted
    LLM calls). URLs whose page fetch FAILED are not remembered — they retry
    next tick.
-7. **`latest()` is cache-only.** The smart scheduler probes `latest()` for
+8. **`latest()` is cache-only.** The smart scheduler probes `latest()` for
    every due source; a live search there would multiply DDG traffic. A cold
    cache returns `[]` — the due `find_new()` does the live search anyway.
    Use a plain dry run (not `--force`) to test live.
@@ -869,6 +880,7 @@ SOCIAL_WEB_MENTIONS_MAX_AGE_DAYS=0          # page-level date filter (0 = off)
 SOCIAL_WEB_MENTIONS_EXCLUDE_DOMAINS=raspimidihub.com,youtube.com,youtu.be,mastodon.social,github.com/wamdam
 SOCIAL_WEB_MENTIONS_MAX_NEW=5               # analyse at most N new URLs per tick
 SOCIAL_WEB_MENTIONS_MAX_POSTS=2             # post at most N mentions per tick
+SOCIAL_WEB_MENTIONS_MAX_ENGAGEMENT=1        # critical/mixed mentions → engagement post per tick (0 disables)
 SOCIAL_WEB_MENTIONS_CHALLENGE_COOLDOWN_MINUTES=45   # back-off after a DDG bot challenge
 
 # Notices (notices source — user-provided information from the committed pool)
@@ -981,7 +993,7 @@ branches.
 | manual-features | 24h | Mastodon | Feature spotlights from the 87-feature manual database (`#feature`) |
 | video_tips | 48h | Mastodon | Video tips & tricks (SystemRandom pick, `?t=` link, pool from `video_tips/*.json`) |
 | manual_topics | 48h | Mastodon | Curated manual deep-links (`#manual`): SystemRandom pick from `manual_topics/topics.json`, LLM writes from prepared material, deep link `raspimidihub.com/manual/<major>/#<anchor>`, manual screenshot attached when available; cycle resets like the curated lists. Alternates with `youtube` — one manual deep-link every 2 days |
-| web_mentions | 6h | Mastodon + Discord (`#general`) | Third-party articles/blogs/reviews about RaspiMIDIHub found via DuckDuckGo search (`#mentions`): LLM judges each candidate page for relevance + positivity, posts only genuine positive mentions with a quote + article link. Event-driven — searches ~4×/day, posts only when a NEW positive page is found. Discord side uses `DISCORD_WEBHOOK_GENERAL` (the #general channel webhook) |
+| web_mentions | 6h | Mastodon + Discord (`#general`) | Third-party articles/blogs/reviews about RaspiMIDIHub found via DuckDuckGo search (`#mentions`): LLM judges each candidate page for relevance + sentiment, posts genuine positive mentions with a quote + article link; **critical/mixed mentions get a constructive engagement post** (acknowledge + invite experience + issue-tracker link, `MAX_ENGAGEMENT` default 1). Event-driven — searches ~4×/day. Discord side uses `DISCORD_WEBHOOK_GENERAL` (the #general channel webhook) |
 | notices | 6h | Mastodon + Discord (`#general`) | User-provided information (`#notice`): committed pool `notices/notices.json` — the owner hands over facts (via an agent in chat, or by editing the file); the source posts unannounced items (≤2/run, file order = priority), LLM writes strictly from the item's `text`. One-shot items, no cycle reset. See § "Notices Source" for the item format + workflow |
 | discord_invite | 30 days | Mastodon | Fixed invite to the Discord community (`#community`); cycle resets like the curated lists |
 
