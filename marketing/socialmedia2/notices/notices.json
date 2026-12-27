@@ -1,12 +1,6 @@
 {
   "notices": [
     {
-      "key": "loopypro-forum-tutorial",
-      "added": "2026-12-27",
-      "text": "RaspiMIDIHub's own YouTube tutorials are being shared and discussed in the Loopy Pro forum's Hardware category: a forum member (audiblevideo) started a thread linking to them — a full walkthrough of the routing matrix, filters, plugins, play surfaces (Arpeggiator, Euclidean, Tracker), controller surfaces, Bluetooth MIDI, spectator-mirror streaming mode and networking. The thread highlighted the modest requirements (Raspberry Pi 3B+, 4B, 5 or Zero 2 W; 4 GB+ microSD) and got a warm community response ('my Pi's will finally have some good use'). Write the post from the project's perspective, with RaspiMIDIHub's tutorials as the subject. The videos were made by the RaspiMIDIHub project; the forum member only shared and discussed them — never present him as their creator. Do not cite a version number (the thread predates the current release).",
-      "url": "https://forum.loopypro.com/discussion/68643/opensource-midi-hub-for-raspberry-pi-arp-euclidean-tracker-and-more"
-    },
-    {
       "key": "musescore-forum-workflow",
       "added": "2026-12-27",
       "text": "A MuseScore forum feature request (Nov 28, 2026, 'Global External MIDI Out & Automatic Program Change Transmission Across All Scores') by user Marc Nongmaithem mentions the author's workflow in passing: they use MuseScore to send full MIDI signals over the network through RaspiMIDIHub to multiple digital pianos for live playback, demonstration and teaching. The request itself asks the MuseScore team for better global external MIDI output and is not about RaspiMIDIHub. Write the post as sharing that community use-case: a user runs RaspiMIDIHub in a notation-to-hardware chain. Do not claim MuseScore endorses or praises the project. Call the destination devices digital pianos (as the author does), never synths. Do not cite version numbers.",
