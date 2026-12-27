@@ -109,14 +109,21 @@ class NoticesSource(Source):
 
     def render(self, item, llm) -> Post:
         # Reserve link budget up front: the URL is user-provided and can be
-        # long; body + link must stay under Mastodon's 500 hard cap.
+        # long; body + link must stay under Mastodon's 500 hard cap. The 280
+        # figure is a TARGET, not the cap: the render prompt states it so the
+        # LLM writes to fit, and if a body still overruns, complete sentences
+        # up to the hard cap beat a mid-list word cut (live bug 2026-12-27:
+        # a 111-char URL left a 167-char budget and the post ended
+        # "...play surfaces, Bluetooth").
         url = item.get('url') or ''
         budget = max(120, 280 - len(url) - 2) if url else 280
+        room = max(budget, 500 - len(url) - 2 - 7) if url else max(budget, 493)
         text = llm_or_template(
             llm, _SYSTEM,
-            f"Information to announce (use only this material):\n{item['text']}",
-            fallback=clean(item['text'], budget),
-            max_len=budget,
+            f"Information to announce (use only this material):\n{item['text']}"
+            f"\nKeep the body under {budget} characters.",
+            fallback=clean(item['text'], room),
+            max_len=room,
             temperature=0.4,
         )
         post = Post(text=text, source=self.name,
