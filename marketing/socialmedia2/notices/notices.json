@@ -1,3 +1,10 @@
 {
-  "notices": []
+  "notices": [
+    {
+      "key": "wifi-midi-bridge-mac-app",
+      "added": "2026-12-27",
+      "text": "Andreas (Sørby Service Senter) published WIFI MIDI Bridge 1.0, a free macOS menu-bar app for RaspiMIDIHub: it turns every device the hub exports into a MIDI port on the Mac, with separate In and Out switches; it finds the hub on the network, reconnects Bluetooth MIDI devices that drop, and can start at login. Requires macOS 13 or later and a RaspiMIDIHub with network MIDI enabled on the same network. It is an unofficial companion app — not made, endorsed or supported by the RaspiMIDIHub project. Andreas announced it on Mastodon; the project should thank him for it.",
+      "url": "https://wifimidibridge.superandreas.com/"
+    }
+  ]
 }
