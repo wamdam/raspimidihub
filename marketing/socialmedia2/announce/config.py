@@ -119,6 +119,16 @@ WEB_MENTIONS_CHALLENGE_COOLDOWN_MINUTES = int(
 # the same code works on a server with no checkout. Set to a path to force a
 # local copy, or to a raw base URL to force remote.
 CONTENT_BASE = _env('SOCIAL_CONTENT_BASE')
+
+# Git ref that PRODUCT content (CHANGELOG/manual/screenshots) is sourced from
+# when the checkout sits on another branch. Feature branches carry unreleased
+# work, so the announcer must never announce from them: with a local checkout
+# on a non-CONTENT_REF branch, every product-content read resolves against
+# this ref via git (fail-closed — a missing file/ref yields nothing, never a
+# silent fallback to the working tree). On CONTENT_REF itself the working tree
+# is read directly. Point this at an in-flight branch only to preview a post
+# against unreleased work.
+CONTENT_REF = _env('SOCIAL_CONTENT_REF', 'main')
 GITHUB_RAW = f'https://raw.githubusercontent.com/{GITHUB_REPO}/{GITHUB_BRANCH}'
 
 # --- LLM (OpenAI-compatible; vLLM at llm.poplr.de by default) -------------

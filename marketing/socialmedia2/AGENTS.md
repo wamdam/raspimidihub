@@ -223,6 +223,48 @@ sources of true material. When a false claim ships, add one small named
 rule to `content_lint.py` plus a test — do not grow the lint into a
 general content critic.
 
+### Content Branch Guard: announcements reflect `main`, never a feature branch
+
+**Feature branches carry unreleased work; the announcer must never announce
+from them.**
+
+The dispatch timer runs from the repo checkout — whatever branch happens to
+be checked out. Product content (CHANGELOG, manual, screenshots, Makefile)
+used to be read straight from the working tree, so a checkout on a feature
+branch leaked unreleased features into posts: `feat-api`'s CHANGELOG carries
+an entire "Unreleased — AI control surface" section (intent API, MIDI
+capture, chapter 19) that `features` would happily cluster and post as if it
+had shipped.
+
+`content.py` now enforces the release boundary at the single chokepoint every
+product-content source goes through:
+
+- **Off-ref reads resolve against the git ref.** When the local checkout sits
+  on a branch other than `CONTENT_REF` (env `SOCIAL_CONTENT_REF`, default
+  `main`), every local `read_text`/`read_bytes`/`_list_dir` resolves against
+  that ref via `git show` / `git ls-tree`. The mode is visible in every
+  dispatch header: `content: local-git:main @ … (branch: feat-api, ref ok —
+  working tree ignored)`.
+- **Fail-closed.** A path missing from the ref (or a missing ref) yields
+  `None`/`[]` plus a one-time warning — never a silent fallback to the
+  working tree. Announcing nothing beats announcing unreleased work.
+- **On-ref reads use the working tree.** On `main` itself the working tree is
+  read directly, so draft/uncommitted edits show up — local preview on main
+  keeps working.
+- **Escape hatch:** `SOCIAL_CONTENT_REF=<branch>` points the announcer at
+  in-flight work — preview only; never leave it set on the dispatcher machine.
+- **Scope:** product content only. The bot's own queues (`notices.json`,
+  `manual_topics/topics.json`, `video_tips/`, jokes) are read from the
+  working tree by their sources — curated, committed content, identical
+  across branches. `content_lint.check_item` keeps reading the working tree
+  at commit time (it validates citations against the tree the commit lands
+  on). The remote path (server without a checkout) was already branch-pinned
+  via `GITHUB_RAW`/`GITHUB_BRANCH`.
+- **Regression guard:** `tests/test_content_branch.py` builds a throwaway
+  repo (released `main` + unreleased `feat` branch, `feat` checked out) and
+  asserts the announcer serves main's content; against the pre-fix code the
+  reproduction fails with the leak signature, not an import error.
+
 ### Web Mentions Source: DuckDuckGo Search → LLM Verdict → Thank-You Post
 
 **Find what third parties write about us; announce only the praise.**
@@ -369,6 +411,9 @@ The system autonomously posts to Mastodon and Discord using a modular, source-ba
 ```
 announce/
 ├── config.py           # .env loading, schedules, publisher routing
+├── content.py          # Content resolution — product content sourced from the
+│                       #   CONTENT_REF git branch (main), never a feature-branch
+│                       #   working tree (see § Content Branch Guard)
 ├── content_lint.py     # Deterministic fact-lint (tick: post text; commit: pools + citations)
 ├── state.py            # JSON store: announced keys, last-run timestamps
 ├── llm.py              # LLMClient - OpenAI-compatible API wrapper
@@ -795,6 +840,10 @@ DISCORD_WEBHOOK_GENERAL=                     # optional: #general webhook for we
 SOCIAL_GITHUB_REPO=wamdam/raspimidihub
 SOCIAL_GITHUB_BRANCH=main
 SOCIAL_YOUTUBE_PLAYLIST_ID=PL...
+SOCIAL_CONTENT_REF=main                   # git ref PRODUCT content is read from when the
+                                          # checkout is on another branch (fail-closed);
+                                          # see § Content Branch Guard. Preview-only escape
+                                          # hatch — never set on the dispatcher machine.
 
 # Video tips (extract_video_tips / video_tips source)
 SOCIAL_VIDEO_TIPS_DIR=                      # default: <socialmedia2>/video_tips
@@ -934,6 +983,17 @@ category per tick and enforces the per-category minimum gaps.
 3. Check logs for fetch/render errors
 4. Verify source is registered in `SOURCES` dict
 5. For `features`: ensure LLM is available for clustering
+
+### Product posts look stale / miss new features while on a feature branch
+
+By design. Product content is sourced from `main` only (`§ Content Branch
+Guard`), so a checkout on `feat-api` &c. makes `features`/`evergreen`/
+`manual_topics`/`manual-features` read main's CHANGELOG/manual — the
+dispatch header shows `local-git:main @ … (working tree ignored)`. To
+preview in-flight work: check out `main`, or set `SOCIAL_CONTENT_REF` to the
+feature branch for the run (preview only). A `content: WARNING — cannot read
+…` line means a path is missing from the ref (fail-closed) — check the ref
+name, not the working tree.
 
 ### LLM not responding
 

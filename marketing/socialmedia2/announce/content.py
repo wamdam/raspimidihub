@@ -4,9 +4,23 @@ working copy when present, else from GitHub raw.
 This is what lets the announcer run on the website server with no checkout: it
 re-reads GitHub on every run, so a ``git push`` updates its knowledge with no
 redeploy. Locally it just reads the working copy (freshest, no network).
+
+**Branch discipline.** Feature branches carry unreleased work, and the
+dispatch timer runs from whatever branch happens to be checked out — so
+product content is NEVER read from a feature-branch working tree. When the
+local checkout sits on a branch other than ``config.CONTENT_REF`` (default
+``main``), every local read resolves against that git ref instead
+(``git show``/``git ls-tree``), fail-closed: a path missing from the ref
+yields ``None``/``[]``, never a silent fallback to the working tree. On
+``CONTENT_REF`` itself the working tree is read directly (draft edits show up,
+which is what makes local preview on main work). The remote path is already
+branch-pinned (``GITHUB_RAW`` uses ``GITHUB_BRANCH``). Marketing pool files
+(notices.json, topics.json, video_tips/) are the bot's own queues and are read
+from the working tree by their sources, not through this module.
 """
 import json
 import re
+import subprocess
 import urllib.request
 from pathlib import Path
 from typing import Optional
@@ -36,18 +50,96 @@ _REMOTE_BASE = (
 )
 
 
+def _git(args: tuple, timeout: int = 30) -> Optional[bytes]:
+    """``git -C <local root> ...`` — stdout bytes on success, else None."""
+    if _LOCAL_ROOT is None:
+        return None
+    try:
+        r = subprocess.run(('git', '-C', str(_LOCAL_ROOT), *args),
+                           capture_output=True, timeout=timeout)
+    except Exception:  # noqa: BLE001
+        return None
+    return r.stdout if r.returncode == 0 else None
+
+
+def _branch_of(root: Path) -> Optional[str]:
+    """Checked-out branch name; None for detached HEAD or no git."""
+    out = _git(('rev-parse', '--abbrev-ref', 'HEAD'), timeout=10)
+    if out is None:
+        return None
+    name = out.decode().strip()
+    return None if name == 'HEAD' else name
+
+
+def _ref_ok(root: Path, ref: str) -> bool:
+    out = _git(('rev-parse', '--verify', '--quiet', f'{ref}^{{commit}}'),
+               timeout=10)
+    return out is not None
+
+
+# Read mode, recomputed by refresh_local_state(): the checkout can change
+# between processes, and each dispatch tick is a fresh process.
+_BRANCH: Optional[str] = None
+_REF_OK = False
+_ON_REF = False
+_warned = False
+
+
+def refresh_local_state() -> None:
+    """Recompute the local-read mode from the current checkout.
+
+    Called at import; tests rebind ``_LOCAL_ROOT`` and call this again.
+    """
+    global _BRANCH, _REF_OK, _ON_REF
+    _BRANCH, _REF_OK, _ON_REF = None, False, False
+    if _LOCAL_ROOT is None:
+        return
+    _BRANCH = _branch_of(_LOCAL_ROOT)
+    _REF_OK = _ref_ok(_LOCAL_ROOT, config.CONTENT_REF)
+    _ON_REF = _BRANCH == config.CONTENT_REF and _REF_OK
+
+
+refresh_local_state()
+
+
+def _warn_fail_closed(what: str) -> None:
+    global _warned
+    if not _warned:
+        _warned = True
+        print(f"content: WARNING — cannot read {what!r} from the "
+              f"{config.CONTENT_REF!r} ref; returning nothing (fail-closed, "
+              f"so a feature-branch checkout cannot leak unreleased content)")
+
+
 def source_label() -> str:
-    return f"local:{_LOCAL_ROOT}" if _LOCAL_ROOT else f"remote:{_REMOTE_BASE}"
+    if _LOCAL_ROOT is None:
+        return f"remote:{_REMOTE_BASE}"
+    if _ON_REF:
+        return f"local:{_LOCAL_ROOT}"
+    ref_state = 'ok' if _REF_OK else 'MISSING'
+    return (f"local-git:{config.CONTENT_REF} @ {_LOCAL_ROOT} "
+            f"(branch: {_BRANCH or 'detached'}, ref {ref_state} — "
+            f"working tree ignored)")
 
 
 def is_local() -> bool:
     return _LOCAL_ROOT is not None
 
 
+def _git_text(ref: str, relpath: str) -> Optional[str]:
+    data = _git(('show', f'{ref}:{relpath}'))
+    if data is None:
+        _warn_fail_closed(relpath)
+        return None
+    return data.decode('utf-8', 'replace')
+
+
 def read_text(relpath: str) -> Optional[str]:
     if _LOCAL_ROOT:
-        f = _LOCAL_ROOT / relpath
-        return f.read_text() if f.exists() else None
+        if _ON_REF:
+            f = _LOCAL_ROOT / relpath
+            return f.read_text() if f.exists() else None
+        return _git_text(config.CONTENT_REF, relpath)
     try:
         with urllib.request.urlopen(f"{_REMOTE_BASE}/{relpath}", timeout=30) as r:
             return r.read().decode('utf-8', 'replace')
@@ -57,8 +149,13 @@ def read_text(relpath: str) -> Optional[str]:
 
 def read_bytes(relpath: str) -> Optional[bytes]:
     if _LOCAL_ROOT:
-        f = _LOCAL_ROOT / relpath
-        return f.read_bytes() if f.exists() else None
+        if _ON_REF:
+            f = _LOCAL_ROOT / relpath
+            return f.read_bytes() if f.exists() else None
+        data = _git(('show', f'{config.CONTENT_REF}:{relpath}'))
+        if data is None:
+            _warn_fail_closed(relpath)
+        return data
     try:
         with urllib.request.urlopen(f"{_REMOTE_BASE}/{relpath}", timeout=30) as r:
             return r.read()
@@ -69,10 +166,27 @@ def read_bytes(relpath: str) -> Optional[bytes]:
 def _list_dir(subdir: str, suffix: str) -> list:
     """Relative paths of files under docs/<subdir>. Local: glob. Remote: API."""
     if _LOCAL_ROOT:
-        d = _LOCAL_ROOT / 'docs' / subdir
-        if d.exists():
-            return sorted(f"docs/{subdir}/{p.name}" for p in d.glob(f'*{suffix}'))
-        return []
+        if _ON_REF:
+            d = _LOCAL_ROOT / 'docs' / subdir
+            if d.exists():
+                return sorted(f"docs/{subdir}/{p.name}" for p in d.glob(f'*{suffix}'))
+            return []
+        out = _git(('ls-tree', '--name-only', '-r', config.CONTENT_REF,
+                    '--', f'docs/{subdir}'))
+        if out is None:
+            _warn_fail_closed(f'docs/{subdir}')
+            return []
+        prefix = f'docs/{subdir}/'
+        keep = []
+        for line in out.decode().splitlines():
+            line = line.strip()
+            if not line.startswith(prefix):
+                continue
+            rel = line[len(prefix):]
+            # Top-level files only — mirrors the working-tree glob semantics.
+            if '/' not in rel and rel.endswith(suffix):
+                keep.append(line)
+        return sorted(keep)
     url = (f"https://api.github.com/repos/{config.GITHUB_REPO}/contents/"
            f"docs/{subdir}?ref={config.GITHUB_BRANCH}")
     req = urllib.request.Request(
