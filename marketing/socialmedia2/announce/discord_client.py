@@ -22,11 +22,20 @@ class DiscordPoster:
         self.webhook = config.DISCORD_WEBHOOK_URL
 
     def configured(self) -> bool:
-        return bool(self.webhook)
+        return bool(self.webhook) or any(config.DISCORD_SOURCE_WEBHOOKS.values())
+
+    def _webhook_for(self, post) -> str:
+        """Per-source webhook override (e.g. #general for web mentions),
+        else the default channel webhook."""
+        if post.source in config.DISCORD_SOURCE_WEBHOOKS:
+            return config.DISCORD_SOURCE_WEBHOOKS[post.source]
+        return self.webhook
 
     def post(self, post) -> bool:
-        if not self.configured():
-            print("⚠️  Discord not configured (set DISCORD_WEBHOOK_URL).")
+        url = self._webhook_for(post)
+        if not url:
+            print(f"⚠️  Discord: no webhook for source {post.source!r} "
+                  "(set its DISCORD_WEBHOOK_* env var) — skipping.")
             return False
         try:
             if post.media_bytes:
@@ -36,7 +45,7 @@ class DiscordPoster:
                 body = json.dumps({'content': post.text}).encode()
                 headers = {'Content-Type': 'application/json'}
             headers['User-Agent'] = _USER_AGENT
-            req = urllib.request.Request(self.webhook, data=body, headers=headers)
+            req = urllib.request.Request(url, data=body, headers=headers)
             with urllib.request.urlopen(req, timeout=60) as r:
                 r.read()  # 204 No Content on success
             return True

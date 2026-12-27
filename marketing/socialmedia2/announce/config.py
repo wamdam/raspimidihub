@@ -72,6 +72,37 @@ VIDEO_TIPS_LANGS = [
 # long video can yield 100+ tips).
 VIDEO_TIPS_PER_VIDEO = int(_env('SOCIAL_VIDEO_TIPS_PER_VIDEO', '0'))
 
+# --- Web mentions (third-party articles/blogs/reviews via DuckDuckGo) --------
+# Search backend: DuckDuckGo's HTML endpoint, fetched with POST + browser
+# User-Agent (GET gets anomaly-challenged from server IPs). No API key; keep
+# the query list short and the interval generous to stay polite.
+WEB_MENTIONS_QUERIES = [
+    q.strip() for q in _env(
+        'SOCIAL_WEB_MENTIONS_QUERIES',
+        'raspimidihub,raspimidihub midi hub').split(',') if q.strip()
+]
+# Search-level freshness filter (DDG df=): d=day, w=week, m=month, y=year;
+# '' disables. Approximate — DDG dates by crawl/index time.
+WEB_MENTIONS_FRESHNESS = _env('SOCIAL_WEB_MENTIONS_FRESHNESS', 'm')
+# Page-level filter: reject pages that declare a publication date older than
+# this many days. 0 = off. Complements the search-level filter above.
+WEB_MENTIONS_MAX_AGE_DAYS = int(_env('SOCIAL_WEB_MENTIONS_MAX_AGE_DAYS', '0'))
+# Our own domains/paths — never a "third-party mention". Entries with a path
+# (e.g. github.com/wamdam) also match that path prefix.
+WEB_MENTIONS_EXCLUDE_DOMAINS = [
+    d.strip().lower() for d in _env(
+        'SOCIAL_WEB_MENTIONS_EXCLUDE_DOMAINS',
+        'raspimidihub.com,youtube.com,youtu.be,mastodon.social,github.com/wamdam'
+    ).split(',') if d.strip()
+]
+# Per tick: analyse at most this many NEW urls, post at most this many.
+WEB_MENTIONS_MAX_NEW = int(_env('SOCIAL_WEB_MENTIONS_MAX_NEW', '5'))
+WEB_MENTIONS_MAX_POSTS = int(_env('SOCIAL_WEB_MENTIONS_MAX_POSTS', '2'))
+# After DDG's bot challenge (HTTP 202), stop searching for this many minutes
+# — retrying a flagged IP every tick can prolong the flag.
+WEB_MENTIONS_CHALLENGE_COOLDOWN_MINUTES = int(
+    _env('SOCIAL_WEB_MENTIONS_CHALLENGE_COOLDOWN_MINUTES', '45'))
+
 # Where CHANGELOG/README/manual/screenshots are read from. Unset auto-detects
 # the local repo (walk up for CHANGELOG.txt) and falls back to GitHub raw, so
 # the same code works on a server with no checkout. Set to a path to force a
@@ -90,6 +121,16 @@ MASTODON_INSTANCE = _env('MASTODON_INSTANCE', 'https://mastodon.social')
 MASTODON_ACCESS_TOKEN = _env('MASTODON_ACCESS_TOKEN')
 # Discord channel webhook (Channel Settings -> Integrations -> Webhooks):
 DISCORD_WEBHOOK_URL = _env('DISCORD_WEBHOOK_URL')
+# Per-source Discord webhooks: a source listed here posts to its OWN channel
+# webhook instead of DISCORD_WEBHOOK_URL. A source whose webhook is unset is
+# SKIPPED on Discord (never falls back to the default channel — e.g. web
+# mentions belong in #general, not in the announcements channel the default
+# webhook covers). Per-publisher delivery tracking makes the skip safe: the
+# Mastodon side posts once, the Discord side catches up as soon as the webhook
+# is configured.
+DISCORD_SOURCE_WEBHOOKS = {
+    'web_mentions': _env('DISCORD_WEBHOOK_GENERAL') or '',
+}
 
 # --- State ----------------------------------------------------------------
 STATE_DIR = Path(
@@ -121,6 +162,7 @@ SOURCE_TARGETS = {
     'manual_topics': ['mastodon'],    # Curated manual deep-links, Mastodon only
     'video_tips': ['mastodon'],       # Video tips & tricks, Mastodon only
     'discord_invite': ['mastodon'],   # Discord invite is pointless on Discord itself
+    'web_mentions': ['mastodon', 'discord'],  # Discord side uses DISCORD_WEBHOOK_GENERAL (#general)
     # 'youtube' / 'github' omitted -> all configured publishers
 }
 
@@ -146,6 +188,7 @@ SOURCE_TAGS = {
     'behind_the_code': '#devlog',
     'video_tips': '#videotip',       # tip extracted from a video (with t= link)
     'discord_invite': '#community',  # periodic invite to the Discord community
+    'web_mentions': '#mentions',     # third-party article/blog/review shout-out
 }
 
 # --- Schedule (seconds) for the dispatch tick -----------------------------
@@ -166,6 +209,7 @@ SCHEDULE = {
     'manual_topics': int(_env('SOCIAL_INTERVAL_MANUAL_TOPICS', 172800)),  # 48h - one manual deep-link every 2 days, alternating with youtube
     'video_tips': int(_env('SOCIAL_INTERVAL_VIDEO_TIPS', 172800)),  # 48h - video tips & tricks
     'discord_invite': int(_env('SOCIAL_INTERVAL_DISCORD_INVITE', 2592000)),  # 30 days
+    'web_mentions': int(_env('SOCIAL_INTERVAL_WEB_MENTIONS', 21600)),  # 6h — searches ~4x/day, posts only when a NEW positive mention is found
 }
 
 SITE_URL = _env('SOCIAL_SITE_URL', 'https://raspimidihub.com')

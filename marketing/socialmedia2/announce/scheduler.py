@@ -26,7 +26,7 @@ CATEGORIES = {
     'product': ['features', 'evergreen', 'github', 'manual-features',
                 'manual_topics'],  # manual_topics = curated manual deep-links
     'entertainment': ['jokes', 'behind_the_code'],
-    'community': ['youtube', 'discord_invite'],
+    'community': ['youtube', 'discord_invite', 'web_mentions'],
 }
 
 # Reverse mapping: source -> category

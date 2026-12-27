@@ -32,6 +32,7 @@ from .sources.midi_facts import MidiFactsSource
 from .sources.midi_history import MidiHistorySource
 from .sources.quick_tips import QuickTipsSource
 from .sources.video_tips import VideoTipsSource
+from .sources.web_mentions import WebMentionsSource
 from .sources.youtube import YouTubeSource
 from .state import State
 from .topic_tracker import TopicTracker, extract_topic
@@ -42,7 +43,7 @@ SOURCES = {s.name: s for s in (
     ManualTopicsSource(),  # curated manual deep-links, one a day
     JokesSource(), MidiFactsSource(), CreativeUsesSource(), MidiHistorySource(),
     QuickTipsSource(), BehindTheCodeSource(), VideoTipsSource(),
-    DiscordInviteSource()
+    DiscordInviteSource(), WebMentionsSource()
 )}
 
 
@@ -63,8 +64,9 @@ def run_source(name, *, do_post, force, state, llm, publishers,
     # multi-source run. Isolate the failure here, report it, and let the other
     # sources proceed; this source retries on the next run.
     try:
-        # FeaturesSource needs llm for topic clustering
-        if name == 'features' and not force:
+        # FeaturesSource needs llm for topic clustering; other sources with
+        # needs_llm (e.g. web_mentions classification) get it too.
+        if (name == 'features' or getattr(src, 'needs_llm', False)) and not force:
             items = src.find_new(state, llm)
         else:
             items = src.latest() if force else src.find_new(state)
@@ -194,8 +196,9 @@ def test_scheduler(state: State, llm: LLMClient, topic_tracker: TopicTracker, dr
         print(f"--- {source_name} ({category}) ---")
         
         try:
-            # FeaturesSource needs llm for topic clustering
-            if source_name == 'features':
+            # FeaturesSource needs llm for topic clustering; sources with
+            # needs_llm (e.g. web_mentions) get it too.
+            if source_name == 'features' or getattr(src, 'needs_llm', False):
                 items = src.find_new(state, llm)
             else:
                 items = src.find_new(state)

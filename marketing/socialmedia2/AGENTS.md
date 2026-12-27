@@ -223,6 +223,59 @@ sources of true material. When a false claim ships, add one small named
 rule to `content_lint.py` plus a test — do not grow the lint into a
 general content critic.
 
+### Web Mentions Source: DuckDuckGo Search → LLM Verdict → Thank-You Post
+
+**Find what third parties write about us; announce only the praise.**
+
+`web_mentions.py` searches DuckDuckGo ~4×/day (6h interval) for the configured
+queries, and posts a thank-you (`#mentions`) to Mastodon and Discord (#general,
+via the `DISCORD_WEBHOOK_GENERAL` per-source webhook) only when a NEW page is
+found that is genuinely about RaspiMIDIHub AND speaks favourably about it.
+
+**The pipeline, and why each stage exists:**
+
+1. **Search via curl, POSTed — never python-requests, never GET.**
+   DDG's bot detection fingerprints the TLS stack: python-requests and
+   urllib answer with the anomaly challenge (HTTP 202, "select all squares
+   containing a duck") from server IPs even with perfect browser headers,
+   while curl passes (verified 2026-12-27: curl 200 and requests 202 in the
+   same minute). `_post_form` shells out to curl, falling back to requests
+   when curl is missing. Additionally, a burst of requests flags the IP for
+   a cooldown window even for curl — **never probe DDG in a loop while
+   testing**; that is what flags the IP.
+2. **Challenge cooldown.** A challenged search sets
+   `search_cooldown_until` in state (default 45 min); ticks inside the window
+   skip searching instead of retrying into the flag and prolonging it.
+3. **Own-domain exclusion at parse time.** `raspimidihub.com`, YouTube,
+   Mastodon and our GitHub org are dropped before anything else sees them
+   (configurable). Lookalike domains (`raspimidihub.com.evil.net`) are NOT
+   excluded — host matching is exact-or-subdomain, and path entries
+   (`github.com/wamdam`) match a path prefix.
+4. **Freshness, two levels.** Search-level: DDG's `df=d|w|m|y` param (verified
+   real — `df=d` narrowed 10 results to 1; approximate, DDG dates by crawl
+   time). Page-level: `article:published_time` / `<time datetime>` extraction
+   rejected against `SOCIAL_WEB_MENTIONS_MAX_AGE_DAYS` (default off).
+5. **LLM verdict per candidate page.** Fetch the page (7-day cache), extract
+   readable text, ask the LLM for
+   `{relevant, positive, quote, summary}` at temperature 0.2. Only
+   `relevant && positive` posts. The quote is the grounding — the post thanks
+   the author and links the article; nothing is posted from a title alone.
+   Keyword-score heuristic when the LLM is off/unavailable (conservative:
+   needs the product name + a positive marker + no negative markers).
+6. **Two state lists.** `announced` = posted (dedupe key = sha1 of the
+   canonical URL — hash the SOURCE, never the LLM wording). `seen` =
+   judged-not-postable, so rejected URLs are never re-analysed (no wasted
+   LLM calls). URLs whose page fetch FAILED are not remembered — they retry
+   next tick.
+7. **`latest()` is cache-only.** The smart scheduler probes `latest()` for
+   every due source; a live search there would multiply DDG traffic. A cold
+   cache returns `[]` — the due `find_new()` does the live search anyway.
+   Use a plain dry run (not `--force`) to test live.
+
+**Politeness budget:** 2 queries × ~4 searches/day + ≤5 page fetches per tick,
+all cached (search 2h, pages 7d). Tune `SOCIAL_WEB_MENTIONS_QUERIES` and the
+interval before adding more.
+
 ## Target Audience
 
 **Hardware enthusiasts, not DAW/software users.**
@@ -286,6 +339,7 @@ announce/
     ├── behind_the_code.py # Development stories (Mastodon only)
     ├── video_tips.py   # Video tips & tricks: SystemRandom pick from pool
     ├── manual_topics.py # Curated manual deep-links: SystemRandom pick from topics.json
+    ├── web_mentions.py # Third-party articles/blogs/reviews via DuckDuckGo search
     └── discord_invite.py # 30-day community invite (fixed post, Mastodon)
 ```
 
@@ -403,6 +457,13 @@ SOURCE_TARGETS = {
 - Sources **not listed** post to **all configured publishers**
 - Sources **listed** post only to specified publishers
 - Add a new publisher class to `build_publishers()` in `__main__.py`
+- **Per-source Discord channels:** `DISCORD_SOURCE_WEBHOOKS` (config.py) maps a
+  source to its own channel webhook — e.g. `web_mentions` → `DISCORD_WEBHOOK_GENERAL`
+  (#general), while youtube/github keep the default `DISCORD_WEBHOOK_URL`.
+  A mapped source whose webhook is **unset skips Discord** (logged, returns
+  False) — it never falls back to the default channel. Safe because delivery
+  is tracked per publisher: the other platform posts once, and the skipped
+  side catches up on a later tick once the webhook is configured.
 
 ### 6. Smart Scheduling
 
@@ -667,6 +728,7 @@ SOCIAL_LLM_API_KEY=
 MASTODON_INSTANCE=https://mastodon.social
 MASTODON_ACCESS_TOKEN=your_token
 DISCORD_WEBHOOK_URL=https://discord.com/api/webhooks/...
+DISCORD_WEBHOOK_GENERAL=                     # optional: #general webhook for web_mentions (see Publisher Routing)
 
 # Content Sources
 SOCIAL_GITHUB_REPO=wamdam/raspimidihub
@@ -683,6 +745,16 @@ SOCIAL_MANUAL_TOPICS_FILE=                  # default: <socialmedia2>/manual_top
 SOCIAL_MANUAL_URL_BASE=https://raspimidihub.com/manual
 SOCIAL_MANUAL_MAJOR=6                       # fallback only; normally derived from the Makefile's VERSION
 SOCIAL_INTERVAL_MANUAL_TOPICS=172800        # 48h — one manual deep-link every 2 days (alternates with youtube)
+
+# Web mentions (web_mentions source — DuckDuckGo search for third-party praise)
+SOCIAL_INTERVAL_WEB_MENTIONS=21600          # 6h — ~4 searches/day, posts only on a NEW positive mention
+SOCIAL_WEB_MENTIONS_QUERIES=raspimidihub,raspimidihub midi hub   # comma-separated
+SOCIAL_WEB_MENTIONS_FRESHNESS=m             # search-level date filter: d/w/m/y ('' = off)
+SOCIAL_WEB_MENTIONS_MAX_AGE_DAYS=0          # page-level date filter (0 = off)
+SOCIAL_WEB_MENTIONS_EXCLUDE_DOMAINS=raspimidihub.com,youtube.com,youtu.be,mastodon.social,github.com/wamdam
+SOCIAL_WEB_MENTIONS_MAX_NEW=5               # analyse at most N new URLs per tick
+SOCIAL_WEB_MENTIONS_MAX_POSTS=2             # post at most N mentions per tick
+SOCIAL_WEB_MENTIONS_CHALLENGE_COOLDOWN_MINUTES=45   # back-off after a DDG bot challenge
 
 # Discord invite (discord_invite source)
 SOCIAL_INTERVAL_DISCORD_INVITE=2592000      # 30 days
@@ -778,6 +850,7 @@ ExecStart=<install_dir>/marketing/socialmedia2/.venv/bin/./.venv/bin/python3 -m 
 | manual-features | 24h | Mastodon | Feature spotlights from the 87-feature manual database (`#feature`) |
 | video_tips | 48h | Mastodon | Video tips & tricks (SystemRandom pick, `?t=` link, pool from `video_tips/*.json`) |
 | manual_topics | 48h | Mastodon | Curated manual deep-links (`#manual`): SystemRandom pick from `manual_topics/topics.json`, LLM writes from prepared material, deep link `raspimidihub.com/manual/<major>/#<anchor>`, manual screenshot attached when available; cycle resets like the curated lists. Alternates with `youtube` — one manual deep-link every 2 days |
+| web_mentions | 6h | Mastodon + Discord (`#general`) | Third-party articles/blogs/reviews about RaspiMIDIHub found via DuckDuckGo search (`#mentions`): LLM judges each candidate page for relevance + positivity, posts only genuine positive mentions with a quote + article link. Event-driven — searches ~4×/day, posts only when a NEW positive page is found. Discord side uses `DISCORD_WEBHOOK_GENERAL` (the #general channel webhook) |
 | discord_invite | 30 days | Mastodon | Fixed invite to the Discord community (`#community`); cycle resets like the curated lists |
 
 **Overall cadence target: 4–5 Mastodon posts per day.** The intervals above

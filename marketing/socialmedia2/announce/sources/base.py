@@ -13,6 +13,9 @@ from ..post import Post
 
 class Source(ABC):
     name: str = ''
+    # True when find_new() needs the LLM (e.g. classification/clustering);
+    # run_source then passes it through instead of calling find_new(state).
+    needs_llm = False
 
     @abstractmethod
     def find_new(self, state) -> list:
