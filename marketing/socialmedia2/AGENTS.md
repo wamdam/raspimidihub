@@ -311,8 +311,14 @@ same prepared-pool pattern as `manual_topics` / `video_tips`).
   (hash the SOURCE, not the text: rewording an unposted item keeps its
   identity; re-slugging a posted item would announce it twice).
 - **One-shot:** the cycle is never reset — an item is announced once, and
-  only while it remains in the file (removing an item cancels it). The
-  announced list is never pruned (it stays small).
+  only while it remains in the file (removing an item cancels it).
+- **The pool is a queue, not an archive:** once an item has been posted,
+  remove it from `notices/notices.json` (the managing agent does this when
+  handling the next notice). Reason: the shared `State.mark()` prunes each
+  source's `announced` list to the last 500 keys — an announced item left
+  in the file whose key ages out of that window could be resurrected. With
+  queue hygiene the file only ever holds pending items, so pruning can
+  never re-announce anything. History lives in git and in `state.json`.
 - The LLM writes **only from `text`** — the system prompt forbids inventing
   facts, quotes, or details beyond the material. With the LLM off, the
   fallback posts the trimmed `text` verbatim.
