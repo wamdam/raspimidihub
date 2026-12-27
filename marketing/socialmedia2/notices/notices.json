@@ -5,6 +5,12 @@
       "added": "2026-12-27",
       "text": "Andreas (Sørby Service Senter) published WIFI MIDI Bridge 1.0, a free macOS menu-bar app for RaspiMIDIHub: it turns every device the hub exports into a MIDI port on the Mac, with separate In and Out switches; it finds the hub on the network, reconnects Bluetooth MIDI devices that drop, and can start at login. Requires macOS 13 or later and a RaspiMIDIHub with network MIDI enabled on the same network. It is an unofficial companion app — not made, endorsed or supported by the RaspiMIDIHub project. Andreas announced it on Mastodon; the project should thank him for it.",
       "url": "https://wifimidibridge.superandreas.com/"
+    },
+    {
+      "key": "loopypro-forum-tutorial",
+      "added": "2026-12-27",
+      "text": "A Loopy Pro forum member (audiblevideo) published a full YouTube tutorial on RaspiMIDIHub and shared it in the Loopy Pro Hardware forum. The walkthrough covers the routing matrix, filters, plugins, play surfaces (Arpeggiator, Euclidean, Tracker), controller surfaces, Bluetooth MIDI, spectator-mirror streaming, and network setup/updates — calling RaspiMIDIHub a free, open-source (LGPL) MIDI hub that turns a Raspberry Pi into a routing matrix, filter, transformer and mini-instrument for every USB MIDI device. The post highlights the modest requirements (Pi 3B+, 4B, 5 or Zero 2 W, 4 GB+ microSD) and got a warm community response ('my Pi's will finally have some good use'). The project should thank audiblevideo for the tutorial. Do NOT cite a version number (the thread predates the current release).",
+      "url": "https://forum.loopypro.com/discussion/68643/opensource-midi-hub-for-raspberry-pi-arp-euclidean-tracker-and-more"
     }
   ]
 }
