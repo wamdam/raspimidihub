@@ -276,6 +276,53 @@ found that is genuinely about RaspiMIDIHub AND speaks favourably about it.
 all cached (search 2h, pages 7d). Tune `SOCIAL_WEB_MENTIONS_QUERIES` and the
 interval before adding more.
 
+### Notices Source: User-Provided Information (Committed Pool)
+
+**The project owner hands over information to announce; the pool file is the
+contract.** `notices/notices.json` is a committed, human-reviewable pool of
+things to announce — press coverage, community news, events, anything. The
+source posts its unannounced items; it never generates content itself (the
+same prepared-pool pattern as `manual_topics` / `video_tips`).
+
+**Hand-off workflow (either route, same result):**
+
+1. The owner tells an agent in chat what to announce (raw facts, links, an
+   optional image) — or edits `notices/notices.json` directly.
+2. The agent adds the item below and commits it. The pool file is the only
+   thing that changes; the source, schedule, and routing already exist.
+3. The next due tick (6h) announces it — ≤2 items per run, file order =
+   priority.
+
+**Item format:**
+
+```json
+{
+  "key": "stable-slug-choose-once",
+  "added": "2026-12-27",
+  "text": "raw information the post must be based on — facts only",
+  "url": "optional link appended to the post",
+  "image": "optional repo-relative image path, attached to the post"
+}
+```
+
+**Rules:**
+
+- `key` is a stable slug chosen **once** — the dedupe key is `sha1(key)[:12]`
+  (hash the SOURCE, not the text: rewording an unposted item keeps its
+  identity; re-slugging a posted item would announce it twice).
+- **One-shot:** the cycle is never reset — an item is announced once, and
+  only while it remains in the file (removing an item cancels it). The
+  announced list is never pruned (it stays small).
+- The LLM writes **only from `text`** — the system prompt forbids inventing
+  facts, quotes, or details beyond the material. With the LLM off, the
+  fallback posts the trimmed `text` verbatim.
+- The link budget is reserved up front (body + URL ≈ ≤280, body floor 120),
+  so even a long user-provided URL stays under Mastodon's 500 hard cap.
+- Malformed entries (missing `key` or `text`) are skipped with a warning; a
+  missing or broken pool file never crashes the tick.
+- Targets: Mastodon + Discord `#general` (`DISCORD_WEBHOOK_GENERAL`, same
+  routing as `web_mentions`), tag `#notice`, scheduler category `community`.
+
 ## Target Audience
 
 **Hardware enthusiasts, not DAW/software users.**
@@ -340,12 +387,15 @@ announce/
     ├── video_tips.py   # Video tips & tricks: SystemRandom pick from pool
     ├── manual_topics.py # Curated manual deep-links: SystemRandom pick from topics.json
     ├── web_mentions.py # Third-party articles/blogs/reviews via DuckDuckGo search
+    ├── notices.py      # User-provided information from the committed pool
     └── discord_invite.py # 30-day community invite (fixed post, Mastodon)
 ```
 
 Tip pool files (content, committed): `video_tips/<video_id>.json`, one per
 video, created by `extract_video_tips.py`. Raw transcript cache (gitignored,
-never committed): `cache/transcripts/<video_id>.json`.
+never committed): `cache/transcripts/<video_id>.json`. User-provided
+announcements (content, committed): `notices/notices.json` — see § "Notices
+Source".
 
 ## Core Abstractions
 
@@ -458,8 +508,9 @@ SOURCE_TARGETS = {
 - Sources **listed** post only to specified publishers
 - Add a new publisher class to `build_publishers()` in `__main__.py`
 - **Per-source Discord channels:** `DISCORD_SOURCE_WEBHOOKS` (config.py) maps a
-  source to its own channel webhook — e.g. `web_mentions` → `DISCORD_WEBHOOK_GENERAL`
-  (#general), while youtube/github keep the default `DISCORD_WEBHOOK_URL`.
+  source to its own channel webhook — e.g. `web_mentions` and `notices` →
+  `DISCORD_WEBHOOK_GENERAL` (#general), while youtube/github keep the default
+  `DISCORD_WEBHOOK_URL`.
   A mapped source whose webhook is **unset skips Discord** (logged, returns
   False) — it never falls back to the default channel. Safe because delivery
   is tracked per publisher: the other platform posts once, and the skipped
@@ -728,7 +779,7 @@ SOCIAL_LLM_API_KEY=
 MASTODON_INSTANCE=https://mastodon.social
 MASTODON_ACCESS_TOKEN=your_token
 DISCORD_WEBHOOK_URL=https://discord.com/api/webhooks/...
-DISCORD_WEBHOOK_GENERAL=                     # optional: #general webhook for web_mentions (see Publisher Routing)
+DISCORD_WEBHOOK_GENERAL=                     # optional: #general webhook for web_mentions + notices (see Publisher Routing)
 
 # Content Sources
 SOCIAL_GITHUB_REPO=wamdam/raspimidihub
@@ -755,6 +806,11 @@ SOCIAL_WEB_MENTIONS_EXCLUDE_DOMAINS=raspimidihub.com,youtube.com,youtu.be,mastod
 SOCIAL_WEB_MENTIONS_MAX_NEW=5               # analyse at most N new URLs per tick
 SOCIAL_WEB_MENTIONS_MAX_POSTS=2             # post at most N mentions per tick
 SOCIAL_WEB_MENTIONS_CHALLENGE_COOLDOWN_MINUTES=45   # back-off after a DDG bot challenge
+
+# Notices (notices source — user-provided information from the committed pool)
+SOCIAL_NOTICES_FILE=                       # default: <socialmedia2>/notices/notices.json
+SOCIAL_INTERVAL_NOTICES=21600              # 6h — checks the pool, posts pending notices
+SOCIAL_NOTICES_MAX_PER_RUN=2               # post at most N pending notices per tick
 
 # Discord invite (discord_invite source)
 SOCIAL_INTERVAL_DISCORD_INVITE=2592000      # 30 days
@@ -851,6 +907,7 @@ ExecStart=<install_dir>/marketing/socialmedia2/.venv/bin/./.venv/bin/python3 -m 
 | video_tips | 48h | Mastodon | Video tips & tricks (SystemRandom pick, `?t=` link, pool from `video_tips/*.json`) |
 | manual_topics | 48h | Mastodon | Curated manual deep-links (`#manual`): SystemRandom pick from `manual_topics/topics.json`, LLM writes from prepared material, deep link `raspimidihub.com/manual/<major>/#<anchor>`, manual screenshot attached when available; cycle resets like the curated lists. Alternates with `youtube` — one manual deep-link every 2 days |
 | web_mentions | 6h | Mastodon + Discord (`#general`) | Third-party articles/blogs/reviews about RaspiMIDIHub found via DuckDuckGo search (`#mentions`): LLM judges each candidate page for relevance + positivity, posts only genuine positive mentions with a quote + article link. Event-driven — searches ~4×/day, posts only when a NEW positive page is found. Discord side uses `DISCORD_WEBHOOK_GENERAL` (the #general channel webhook) |
+| notices | 6h | Mastodon + Discord (`#general`) | User-provided information (`#notice`): committed pool `notices/notices.json` — the owner hands over facts (via an agent in chat, or by editing the file); the source posts unannounced items (≤2/run, file order = priority), LLM writes strictly from the item's `text`. One-shot items, no cycle reset. See § "Notices Source" for the item format + workflow |
 | discord_invite | 30 days | Mastodon | Fixed invite to the Discord community (`#community`); cycle resets like the curated lists |
 
 **Overall cadence target: 4–5 Mastodon posts per day.** The intervals above

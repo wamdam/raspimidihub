@@ -49,6 +49,17 @@ MANUAL_URL_BASE = _env(
 )
 MANUAL_MAJOR = _env('SOCIAL_MANUAL_MAJOR', '6')
 
+# --- Notices (user-provided information, committed pool) --------------------
+# The pool is a committed JSON file the project owner fills (via an agent in
+# chat, or by editing it directly); the notices source announces its
+# unposted items, one-shot. Format + workflow: marketing/socialmedia2/
+# AGENTS.md § "Notices Source".
+NOTICES_FILE = Path(_env(
+    'SOCIAL_NOTICES_FILE', str(ROOT_DIR / 'notices' / 'notices.json')
+))
+# Per tick: post at most this many pending notices (the rest wait).
+NOTICES_MAX_PER_RUN = int(_env('SOCIAL_NOTICES_MAX_PER_RUN', '2'))
+
 # --- Content sources ------------------------------------------------------
 GITHUB_REPO = _env('SOCIAL_GITHUB_REPO', 'wamdam/raspimidihub')
 GITHUB_BRANCH = _env('SOCIAL_GITHUB_BRANCH', 'main')
@@ -130,6 +141,7 @@ DISCORD_WEBHOOK_URL = _env('DISCORD_WEBHOOK_URL')
 # is configured.
 DISCORD_SOURCE_WEBHOOKS = {
     'web_mentions': _env('DISCORD_WEBHOOK_GENERAL') or '',
+    'notices': _env('DISCORD_WEBHOOK_GENERAL') or '',
 }
 
 # --- State ----------------------------------------------------------------
@@ -163,6 +175,7 @@ SOURCE_TARGETS = {
     'video_tips': ['mastodon'],       # Video tips & tricks, Mastodon only
     'discord_invite': ['mastodon'],   # Discord invite is pointless on Discord itself
     'web_mentions': ['mastodon', 'discord'],  # Discord side uses DISCORD_WEBHOOK_GENERAL (#general)
+    'notices': ['mastodon', 'discord'],  # user-provided info; Discord side = #general
     # 'youtube' / 'github' omitted -> all configured publishers
 }
 
@@ -189,6 +202,7 @@ SOURCE_TAGS = {
     'video_tips': '#videotip',       # tip extracted from a video (with t= link)
     'discord_invite': '#community',  # periodic invite to the Discord community
     'web_mentions': '#mentions',     # third-party article/blog/review shout-out
+    'notices': '#notice',            # user-provided information announcement
 }
 
 # --- Schedule (seconds) for the dispatch tick -----------------------------
@@ -210,6 +224,7 @@ SCHEDULE = {
     'video_tips': int(_env('SOCIAL_INTERVAL_VIDEO_TIPS', 172800)),  # 48h - video tips & tricks
     'discord_invite': int(_env('SOCIAL_INTERVAL_DISCORD_INVITE', 2592000)),  # 30 days
     'web_mentions': int(_env('SOCIAL_INTERVAL_WEB_MENTIONS', 21600)),  # 6h — searches ~4x/day, posts only when a NEW positive mention is found
+    'notices': int(_env('SOCIAL_INTERVAL_NOTICES', 21600)),  # 6h — checks the pool, posts pending user-provided notices
 }
 
 SITE_URL = _env('SOCIAL_SITE_URL', 'https://raspimidihub.com')

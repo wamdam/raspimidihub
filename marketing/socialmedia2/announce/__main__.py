@@ -30,6 +30,7 @@ from .sources.manual_features import ManualFeaturesSource
 from .sources.manual_topics import ManualTopicsSource
 from .sources.midi_facts import MidiFactsSource
 from .sources.midi_history import MidiHistorySource
+from .sources.notices import NoticesSource
 from .sources.quick_tips import QuickTipsSource
 from .sources.video_tips import VideoTipsSource
 from .sources.web_mentions import WebMentionsSource
@@ -43,7 +44,7 @@ SOURCES = {s.name: s for s in (
     ManualTopicsSource(),  # curated manual deep-links, one a day
     JokesSource(), MidiFactsSource(), CreativeUsesSource(), MidiHistorySource(),
     QuickTipsSource(), BehindTheCodeSource(), VideoTipsSource(),
-    DiscordInviteSource(), WebMentionsSource()
+    DiscordInviteSource(), WebMentionsSource(), NoticesSource()
 )}
 
 
