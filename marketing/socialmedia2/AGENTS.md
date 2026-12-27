@@ -322,6 +322,10 @@ same prepared-pool pattern as `manual_topics` / `video_tips`).
 - The LLM writes **only from `text`** — the system prompt forbids inventing
   facts, quotes, or details beyond the material. With the LLM off, the
   fallback posts the trimmed `text` verbatim.
+- **Attribution guard:** community members who share or discuss the
+  project's content (videos, articles, releases) are never presented as
+  its creators — enforced in the render system prompt, so it holds for
+  every item, not just the one that triggered it.
 - The link budget is reserved up front (body + URL ≈ ≤280, body floor 120),
   so even a long user-provided URL stays under Mastodon's 500 hard cap.
 - Malformed entries (missing `key` or `text`) are skipped with a warning; a

@@ -42,7 +42,11 @@ _SYSTEM = (
     "quotes, or details that are not in it. TWO to FOUR short sentences, "
     "under 280 characters. No hype words, no sales pitch, no hashtags, no "
     "URLs (links are appended automatically). At most one emoji, only if "
-    "it fits. Keep the tone warm and factual."
+    "it fits. Keep the tone warm and factual. Attribution: when the "
+    "material describes community members sharing or discussing "
+    "RaspiMIDIHub's own content (videos, articles, releases, apps they "
+    "did not make), present that content as the project's — never credit "
+    "a community member as its creator."
 )
 
 _MIME = {'.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg',
