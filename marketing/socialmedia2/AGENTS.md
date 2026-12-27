@@ -570,6 +570,11 @@ SOURCE_TARGETS = {
   False) — it never falls back to the default channel. Safe because delivery
   is tracked per publisher: the other platform posts once, and the skipped
   side catches up on a later tick once the webhook is configured.
+- **Webhook URLs are secrets.** `.env` (where they live) is gitignored —
+  never commit it, never echo a full webhook value into chat or a commit
+  message, and edit it with tools that don't print the value back. After
+  configuring one, verify it never entered history:
+  `git log --all -S'<token>'` must come back empty.
 
 ### 6. Smart Scheduling
 
@@ -916,6 +921,17 @@ WorkingDirectory=<install_dir>/marketing/socialmedia2
 Environment=PATH=<install_dir>/marketing/socialmedia2/.venv/bin
 ExecStart=<install_dir>/marketing/socialmedia2/.venv/bin/./.venv/bin/python3 -m announce.dispatch
 ```
+
+### Git Workflow: social media work commits to `main`
+
+Social-media changes (sources, pools, docs) are committed to `main` — the
+release branch, and the boundary the announcer reads product content from
+(§ Content Branch Guard). Feature branches rebase onto `main` afterwards
+(`git checkout <feature> && git rebase main`). The dispatcher timer runs
+from whatever branch is checked out; the branch guard keeps announcements
+on `main` regardless, but committing social work straight to `main` keeps
+the pool queues (notices, manual topics, video tips) consistent across
+branches.
 
 ### Manual Testing
 
