@@ -223,6 +223,21 @@ sources of true material. When a false claim ships, add one small named
 rule to `content_lint.py` plus a test — do not grow the lint into a
 general content critic.
 
+**Language guard: every post is English (owner rule, 2026-12-28).**
+`llm_or_template` appends a language directive to every system prompt at
+the single chokepoint all rendering goes through: posts are English
+whatever language the source material is in; a short "(originally in …)"
+note about the source language is allowed; a verbatim quote from the
+source may stay in its original language. On top of that,
+`content_lint.check_text` rejects a post that is *substantially*
+non-English (≥3 distinct non-English function words from DE/PT/ES/FR **and**
+≥10% of words; URLs are excluded from the count so `.com` cannot read as
+Portuguese "com") — the 2026-12-28 Portuguese gpupo.com thank-you (an
+English post quoting a short foreign passage still passes) is the
+regression fixture in `tests/test_language_policy.py`. Video-tip
+extraction additionally requires English tips even when the transcript is
+in another language.
+
 ### Content Branch Guard: announcements reflect `main`, never a feature branch
 
 **Feature branches carry unreleased work; the announcer must never announce

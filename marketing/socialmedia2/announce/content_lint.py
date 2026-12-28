@@ -69,6 +69,36 @@ _APP_CLAIM_PATTERNS = (
 )
 
 
+# Language guard (owner rule, 2026-12-28): every post is English. Function
+# words from the languages that actually leaked (DE/PT/ES/FR) plus a few
+# unmistakable content words — none is a valid English word in our domain.
+# URLs are excluded (every post links one, and ".com" would read as the
+# Portuguese "com"). A verbatim quote from a foreign source is legitimate
+# grounding and stays low-density; a post that is SUBSTANTIALLY non-English
+# leaked the source language (the 2026-12-28 Portuguese gpupo.com thank-you).
+_NON_ENGLISH_MARKERS = frozenset((
+    'und', 'nicht', 'ist', 'sind', 'für', 'mit', 'auf', 'sich', 'auch',
+    'wird', 'aber', 'sehr', 'den', 'der', 'das', 'ein', 'eine', 'über',
+    'nach', 'bei', 'vom', 'zur', 'noch', 'schon', 'nur',                # DE
+    'que', 'não', 'uma', 'muito', 'também', 'você', 'para', 'com',
+    'dos', 'das', 'pelo', 'esse', 'tudo', 'demais', 'de', 'os',        # PT
+    'una', 'muy', 'con', 'los', 'las',                                 # ES
+    'une', 'des', 'les', 'vous', 'être',                               # FR
+))
+_NON_ENGLISH_DENSITY_MIN = 0.10
+_NON_ENGLISH_DISTINCT_MIN = 3
+
+
+def _non_english_density(text: str):
+    """(fraction of words that are non-English markers, the distinct set)."""
+    text = re.sub(r'https?://\S+', ' ', text)
+    toks = [t.casefold() for t in re.findall(r'[A-Za-zÀ-ÿ]+', text)]
+    if not toks:
+        return 0.0, frozenset()
+    hits = [t for t in toks if t in _NON_ENGLISH_MARKERS]
+    return len(hits) / len(toks), frozenset(hits)
+
+
 def check_text(text: str) -> list:
     """Check a rendered post's text against known product facts.
 
@@ -84,6 +114,13 @@ def check_text(text: str) -> list:
                 f"claims a native app ({m.group(0)!r}) — RaspiMIDIHub is a "
                 "web app: touch-first web UI, PWA 'Add to Home Screen' only")
             break
+    frac, marks = _non_english_density(text)
+    if (len(marks) >= _NON_ENGLISH_DISTINCT_MIN
+            and frac >= _NON_ENGLISH_DENSITY_MIN):
+        violations.append(
+            f'post is not English ({frac:.0%} of words are non-English '
+            f'function words, e.g. {sorted(marks)[:5]}) — every post must '
+            'be English; keep verbatim source quotes short')
     return violations
 
 

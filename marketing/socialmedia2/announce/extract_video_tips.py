@@ -51,7 +51,8 @@ _SYSTEM = (
     "video transcript segments.\n"
     "Output ONLY strict JSON, no markdown fences, no commentary:\n"
     '{"tips": [{"text": "<tip>", "segments": [<int>, ...]}]}\n'
-    "Rules for 'text': English; ONE concrete, self-contained, actionable tip "
+    "Rules for 'text': English (even if the transcript is in another "
+    "language); ONE concrete, self-contained, actionable tip "
     "about a RaspiMIDIHub feature or a MIDI practice actually demonstrated "
     "or discussed in these segments; at most 220 characters; no URLs, no "
     "hashtags, no emoji, no references to the video itself (nothing like "
